@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: #123d2b;
+  --color-secondary: #1d6846;
+  --color-page: #f1f4f2;
+  --color-card: #ffffff;
+  --color-ink: #26352d;
+  --color-muted: #5f6f66;
+  --color-line: #dce5df;
+  --color-warning: #d99a32;
+  --color-danger: #c94b4b;
+  --font-sans: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sinhala glyphs are taller than Latin ones and need more line height. */
+:lang(si) body {
+  font-family: 'Noto Sans Sinhala', 'Inter', system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+aside :focus-visible {
+  outline-color: #fff;
+}
