@@ -30,7 +30,12 @@
     "expensesSales": "Expenses & Sales",
     "health": "Health Records",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tagline": "Poultry management",
+    "groupOverview": "Overview",
+    "groupFarm": "Farm work",
+    "groupBusiness": "Money and reports",
+    "groupSystem": "System"
   },
   "topbar": {
     "language": "Language",
@@ -65,11 +70,17 @@
     "tooMany": "Too many tries. Wait a little and try again.",
     "network": "No connection. Check your internet.",
     "failed": "Sign-in failed. Please try again.",
-    "notEnabled": "Email/Password sign-in is not turned on in the Firebase console"
+    "notEnabled": "Email/Password sign-in is not turned on in the Firebase console",
+    "headline": "Run your poultry farm with clear numbers",
+    "pointRecords": "Daily deaths, feed and weight in one place",
+    "pointFeed": "Starter, Grower and Finisher stock with warnings",
+    "pointProfit": "Expenses, sales and profit for each batch"
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
-    "today": "Today"
+    "today": "Today",
+    "overview": "An overview of your farm today",
+    "wholeFarm": "Whole farm"
   },
   "batch": {
     "current": "Current batch",
@@ -106,7 +117,9 @@
     "batches": "Batches",
     "received": "Chickens received",
     "atEndDate": "On the last day of the range",
-    "inUseNow": "In use now"
+    "inUseNow": "In use now",
+    "thisWeek": "Last 7 days: {{value}}",
+    "usedThisWeek": "Used in 7 days: {{kg}} kg"
   },
   "fields": {
     "date": "Date",
@@ -158,7 +171,13 @@
     "incomeExpensesSubtitle": "For each batch",
     "day": "Day {{day}}",
     "showTable": "Show table",
-    "showChart": "Show chart"
+    "showChart": "Show chart",
+    "period": "Period",
+    "lastDays": "{{days}} days",
+    "feedPeriod": "Last {{days}} recorded days (kg)",
+    "feedLevel": "Feed level",
+    "feedLevelNote": "Share of all feed bought",
+    "remaining": "remaining"
   },
   "alerts": {
     "lowStockTitle": "Low feed stock",

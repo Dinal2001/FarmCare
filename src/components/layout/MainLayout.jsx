@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useFarmData } from '../../context/FarmDataContext'
 import Button from '../common/Button'
@@ -12,6 +12,7 @@ import Topbar from './Topbar'
 export default function MainLayout() {
   const { t } = useTranslation()
   const { isSampleData, status, reload } = useFarmData()
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
@@ -35,7 +36,11 @@ export default function MainLayout() {
             <Button onClick={reload}>{t('common.retry')}</Button>
           </Card>
         )}
-        {status === 'ready' && <Outlet />}
+        {status === 'ready' && (
+          <div key={pathname} className="animate-page">
+            <Outlet />
+          </div>
+        )}
       </main>
     </div>
   )

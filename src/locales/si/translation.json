@@ -30,7 +30,12 @@
     "expensesSales": "වියදම් සහ විකුණුම්",
     "health": "සෞඛ්‍ය වාර්තා",
     "reports": "වාර්තා",
-    "settings": "සැකසුම්"
+    "settings": "සැකසුම්",
+    "tagline": "කුකුළු ගොවිපළ කළමනාකරණය",
+    "groupOverview": "සාරාංශය",
+    "groupFarm": "ගොවිපළ කටයුතු",
+    "groupBusiness": "මුදල් සහ වාර්තා",
+    "groupSystem": "පද්ධතිය"
   },
   "topbar": {
     "language": "භාෂාව",
@@ -65,11 +70,17 @@
     "tooMany": "උත්සාහයන් වැඩියි. මඳ වේලාවකින් නැවත උත්සාහ කරන්න.",
     "network": "සම්බන්ධතාවක් නැත. අන්තර්ජාලය පරීක්ෂා කරන්න.",
     "failed": "පිවිසීම අසාර්ථකයි. නැවත උත්සාහ කරන්න.",
-    "notEnabled": "Firebase console එකේ Email/Password පිවිසුම සක්‍රීය කර නැත"
+    "notEnabled": "Firebase console එකේ Email/Password පිවිසුම සක්‍රීය කර නැත",
+    "headline": "පැහැදිලි සංඛ්‍යා සමඟ ඔබේ කුකුළු ගොවිපළ පාලනය කරන්න",
+    "pointRecords": "දෛනික මරණ, ආහාර සහ බර එක තැනක",
+    "pointFeed": "Starter, Grower, Finisher තොග සහ අනතුරු ඇඟවීම්",
+    "pointProfit": "එක් එක් කණ්ඩායමේ වියදම්, විකුණුම් සහ ලාභය"
   },
   "dashboard": {
     "welcome": "ආයුබෝවන්, {{name}}",
-    "today": "අද"
+    "today": "අද",
+    "overview": "අද ඔබේ ගොවිපළේ සාරාංශය",
+    "wholeFarm": "මුළු ගොවිපළ"
   },
   "batch": {
     "current": "වත්මන් කණ්ඩායම",
@@ -106,7 +117,9 @@
     "batches": "කණ්ඩායම් ගණන",
     "received": "ලැබුණු කුකුළන්",
     "atEndDate": "තෝරාගත් කාලයේ අවසාන දිනට",
-    "inUseNow": "දැනට භාවිතා කරන වර්ගය"
+    "inUseNow": "දැනට භාවිතා කරන වර්ගය",
+    "thisWeek": "අවසන් දින 7: {{value}}",
+    "usedThisWeek": "දින 7 තුළ භාවිතය: {{kg}} kg"
   },
   "fields": {
     "date": "දිනය",
@@ -158,7 +171,13 @@
     "incomeExpensesSubtitle": "එක් එක් කණ්ඩායම සඳහා",
     "day": "දින {{day}}",
     "showTable": "වගුව පෙන්වන්න",
-    "showChart": "ප්‍රස්තාරය පෙන්වන්න"
+    "showChart": "ප්‍රස්තාරය පෙන්වන්න",
+    "period": "කාලය",
+    "lastDays": "දින {{days}}",
+    "feedPeriod": "අවසන් වාර්තාගත දින {{days}} (kg)",
+    "feedLevel": "ආහාර තොග මට්ටම",
+    "feedLevelNote": "මිලදී ගත් මුළු ආහාරයෙන්",
+    "remaining": "ඉතිරිය"
   },
   "alerts": {
     "lowStockTitle": "ආහාර තොගය අඩුයි",

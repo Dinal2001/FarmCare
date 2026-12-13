@@ -3,11 +3,12 @@
 @theme {
   --color-primary: #123d2b;
   --color-secondary: #1d6846;
-  --color-page: #f1f4f2;
+  --color-page: #edf2ee;
+  --color-accent: #f2b441;
   --color-card: #ffffff;
   --color-ink: #26352d;
   --color-muted: #5f6f66;
-  --color-line: #dce5df;
+  --color-line: #e4ebe6;
   --color-warning: #d99a32;
   --color-danger: #c94b4b;
   --font-sans: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
@@ -15,7 +16,7 @@
 
 body {
   margin: 0;
-  background: var(--color-page);
+  background: radial-gradient(70rem 30rem at 100% 0, #dcebe1 0, transparent 70%) fixed, var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -32,6 +33,43 @@ body {
   outline-offset: 2px;
 }
 
-aside :focus-visible {
-  outline-color: #fff;
+/* Gentle motion. `backwards` leaves no transform behind after it ends. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+@keyframes slide-in {
+  from { transform: translateX(-100%); }
+}
+.animate-page > * > *,
+.animate-rise { animation: rise 0.45s ease-out backwards; }
+.animate-page > * > :nth-child(2) { animation-delay: 0.06s; }
+.animate-page > * > :nth-child(3) { animation-delay: 0.12s; }
+.animate-page > * > :nth-child(4) { animation-delay: 0.18s; }
+.animate-page > * > :nth-child(5) { animation-delay: 0.24s; }
+.animate-page > * > :nth-child(n + 6) { animation-delay: 0.3s; }
+/* Dialogs are in the top layer and must not wait for their position in the page. */
+dialog[open] { animation: pop 0.25s ease-out !important; }
+dialog.drawer[open] { animation: slide-in 0.28s ease-out !important; }
+tbody tr { transition: background-color 0.15s; }
+tbody tr:hover { background: var(--color-page); }
+
+/* Controls placed on the dark green page banner. */
+.hero [data-variant='primary'] { background: var(--color-accent); color: #1f2d22; }
+.hero [data-variant='outline'] {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.28);
+  color: #fff;
+}
+.hero [data-variant]:hover { filter: brightness(1.1); }
+.hero .text-muted { color: rgb(255 255 255 / 0.85); }
+.hero :focus-visible, aside :focus-visible { outline-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

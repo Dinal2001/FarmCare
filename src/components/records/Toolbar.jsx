@@ -40,11 +40,17 @@ export function AddButton({ label, onClick }) {
 
 export function Tabs({ tabs, active, onChange }) {
   return (
-    <div role="group" className="flex flex-wrap gap-2">
+    <div role="group" className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-white bg-card p-1 shadow-sm">
       {tabs.map((tab) => (
-        <Button key={tab.id} variant={active === tab.id ? 'primary' : 'outline'} aria-pressed={active === tab.id} onClick={() => onChange(tab.id)}>
+        <button
+          key={tab.id}
+          type="button"
+          aria-pressed={active === tab.id}
+          onClick={() => onChange(tab.id)}
+          className={`min-h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold transition-all duration-200 ${active === tab.id ? 'bg-primary text-white shadow-md' : 'text-muted hover:bg-page hover:text-primary'}`}
+        >
           {tab.label}
-        </Button>
+        </button>
       ))}
     </div>
   )

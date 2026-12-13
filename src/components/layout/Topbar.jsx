@@ -26,7 +26,9 @@ export default function Topbar({ onOpenMenu }) {
   const activeIds = data.batches.filter((b) => b.status === 'active').map((b) => b.id)
   const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds)
   const reminders = upcomingReminders(data)
-  const title = t(NAV_ITEMS.find((i) => i.path === pathname)?.labelKey ?? 'common.notFound')
+  const page = NAV_ITEMS.find((i) => i.path === pathname)
+  const title = t(page?.labelKey ?? 'common.notFound')
+  const PageIcon = page?.icon
 
   useEffect(() => {
     if (!openPanel) return undefined
@@ -43,10 +45,15 @@ export default function Topbar({ onOpenMenu }) {
   const toggle = (name) => setOpenPanel((current) => (current === name ? null : name))
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-card px-3 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-card/85 px-3 backdrop-blur-md sm:px-6">
       <button type="button" onClick={onOpenMenu} aria-label={t('topbar.openMenu')} className={`${iconButton} shrink-0 md:hidden`}>
         <Menu size={22} aria-hidden="true" />
       </button>
+      {PageIcon && (
+        <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-secondary/10 text-secondary sm:grid">
+          <PageIcon size={20} aria-hidden="true" />
+        </span>
+      )}
       <h1 className="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold sm:text-xl">{title}</h1>
       <LanguageSwitcher />
       <div ref={actionsRef} className="relative flex items-center">

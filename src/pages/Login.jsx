@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Bird } from 'lucide-react'
+import { Bird, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Button from '../components/common/Button'
+import FarmArt from '../components/common/FarmArt'
 import Input from '../components/common/Input'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
 import { useAuth } from '../context/AuthContext'
@@ -81,21 +82,48 @@ export default function Login() {
   const { t } = useTranslation()
   const { isDemo, enterDemo } = useAuth()
   return (
-    <main className="grid min-h-dvh place-items-center bg-primary p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-card p-6 text-center shadow-xl">
-        <Bird size={40} className="mx-auto text-secondary" aria-hidden="true" />
-        <h1 className="mt-2 text-2xl font-bold">FarmCare</h1>
-        <p className="text-sm text-muted">{t('login.subtitle')}</p>
-        <div className="my-5 flex justify-center"><LanguageSwitcher /></div>
-        {isDemo ? (
-          <>
-            <p className="mb-4 rounded-lg bg-page p-3 text-xs">{t('login.demoNote')}</p>
-            <Button className="w-full" onClick={enterDemo}>{t('login.enter')}</Button>
-          </>
-        ) : (
-          <AccountForm />
-        )}
-      </div>
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary to-secondary p-12 text-white lg:flex">
+        <p className="flex items-center gap-3 text-2xl font-bold">
+          <span className="grid size-12 place-items-center rounded-2xl bg-accent text-primary">
+            <Bird size={26} aria-hidden="true" />
+          </span>
+          FarmCare
+        </p>
+        <div className="animate-rise relative z-10">
+          <h2 className="max-w-md text-4xl leading-tight font-bold">{t('login.headline')}</h2>
+          <ul className="mt-6 space-y-3">
+            {['login.pointRecords', 'login.pointFeed', 'login.pointProfit'].map((key) => (
+              <li key={key} className="flex items-center gap-3">
+                <span className="grid size-6 place-items-center rounded-full bg-white/15">
+                  <Check size={14} aria-hidden="true" />
+                </span>
+                {t(key)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <FarmArt className="h-56 w-full" fit="meet" />
+      </section>
+
+      <section className="grid place-items-center p-4">
+        <div className="animate-rise w-full max-w-sm rounded-3xl border border-white bg-card p-7 text-center shadow-2xl shadow-primary/15">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-accent">
+            <Bird size={30} aria-hidden="true" />
+          </span>
+          <h1 className="mt-3 text-2xl font-bold">FarmCare</h1>
+          <p className="text-sm text-muted">{t('login.subtitle')}</p>
+          <div className="my-5 flex justify-center"><LanguageSwitcher /></div>
+          {isDemo ? (
+            <>
+              <p className="mb-4 rounded-lg bg-page p-3 text-xs">{t('login.demoNote')}</p>
+              <Button className="w-full" onClick={enterDemo}>{t('login.enter')}</Button>
+            </>
+          ) : (
+            <AccountForm />
+          )}
+        </div>
+      </section>
     </main>
   )
 }

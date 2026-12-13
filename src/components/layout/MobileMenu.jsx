@@ -29,7 +29,7 @@ export default function MobileMenu({ onClose }) {
         onClose()
       }}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-0 bg-primary p-0 backdrop:bg-black/45"
+      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-0 bg-primary p-0 backdrop:bg-black/45"
     >
       <aside className="relative h-full">
         <Sidebar onNavigate={onClose} />

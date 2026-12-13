@@ -2,7 +2,7 @@ import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTranslation } from 'react-i18next'
 import { daysBetween } from '../../utils/format'
 import ChartCard from './ChartCard'
-import { axisProps, COLORS, tooltipProps } from './chartTheme'
+import { axisProps, COLORS, tooltipProps, animate } from './chartTheme'
 
 export default function ChickenGrowthChart({ batch, records }) {
   const { t } = useTranslation()
@@ -27,7 +27,7 @@ export default function ChickenGrowthChart({ batch, records }) {
         <XAxis dataKey="day" type="number" domain={['dataMin', 'dataMax']} ticks={rows.map((r) => r.day)} tickFormatter={(day) => t('charts.day', { day })} {...axisProps} />
         <YAxis unit=" kg" width={68} tickCount={5} {...axisProps} />
         <Tooltip formatter={(v) => [`${v} kg`, t('fields.avgWeight')]} labelFormatter={(day) => t('charts.day', { day })} {...tooltipProps} />
-        <Line type="monotone" dataKey="weight" stroke={COLORS.green} strokeWidth={2} dot={{ r: 4, fill: COLORS.green }} isAnimationActive={false} />
+        <Line type="monotone" dataKey="weight" stroke={COLORS.green} strokeWidth={2} dot={{ r: 4, fill: COLORS.green }} isAnimationActive={animate} />
       </LineChart>
     </ChartCard>
   )

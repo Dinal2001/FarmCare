@@ -6,7 +6,7 @@ import DataTable from '../common/DataTable'
 import EmptyState from '../common/EmptyState'
 
 /** Chart with a "show table" switch, so no value depends on reading the graphic. */
-export default function ChartCard({ title, subtitle, legend, columns, rows, children }) {
+export default function ChartCard({ title, subtitle, legend, columns, rows, controls, className, children }) {
   const { t } = useTranslation()
   const [asTable, setAsTable] = useState(false)
 
@@ -14,10 +14,14 @@ export default function ChartCard({ title, subtitle, legend, columns, rows, chil
     <Card
       title={title}
       subtitle={subtitle}
+      className={className}
       action={
+        <div className="flex flex-wrap gap-2">
+          {controls}
         <button type="button" onClick={() => setAsTable(!asTable)} className="min-h-9 cursor-pointer rounded-lg border border-line px-3 text-xs font-medium hover:bg-page">
           {t(asTable ? 'charts.showChart' : 'charts.showTable')}
         </button>
+        </div>
       }
     >
       {legend && !asTable && (

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { batchFinance } from '../../../shared/calculations'
 import { formatMoney, formatMoneyShort } from '../../utils/format'
 import ChartCard from './ChartCard'
-import { axisProps, COLORS, tooltipProps } from './chartTheme'
+import { axisProps, COLORS, tooltipProps, animate } from './chartTheme'
 
 export default function ExpenseChart({ data }) {
   const { t } = useTranslation()
@@ -34,8 +34,8 @@ export default function ExpenseChart({ data }) {
         <XAxis dataKey="batch" {...axisProps} />
         <YAxis width={68} tickFormatter={formatMoneyShort} {...axisProps} />
         <Tooltip formatter={(v, name) => [formatMoney(v), name]} cursor={{ fill: '#F1F4F2' }} {...tooltipProps} />
-        <Bar dataKey="income" name={t('fields.income')} fill={COLORS.green} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
-        <Bar dataKey="expenses" name={t('fields.expenses')} fill={COLORS.amber} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
+        <Bar dataKey="income" name={t('fields.income')} fill={COLORS.green} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={animate} />
+        <Bar dataKey="expenses" name={t('fields.expenses')} fill={COLORS.amber} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={animate} />
       </BarChart>
     </ChartCard>
   )
