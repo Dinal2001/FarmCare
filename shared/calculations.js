@@ -28,6 +28,25 @@ export function feedAvailableOn(date, purchases, records) {
   return Math.min(...[...dates].filter((day) => day >= date).map(balanceAt))
 }
 
+export const FEED_TYPES = ['starter', 'grower', 'finisher']
+const ofType = (rows, type) => rows.filter((r) => r.feedType === type)
+
+/**
+ * Stock of each feed type. `unset` holds entries saved before types existed.
+ */
+export function feedStockByType(purchases, records) {
+  const byType = Object.fromEntries(FEED_TYPES.map((type) => [type, feedStock(ofType(purchases, type), ofType(records, type))]))
+  const typed = FEED_TYPES.reduce((total, type) => total + byType[type], 0)
+  return { ...byType, unset: feedStock(purchases, records) - typed }
+}
+
+/** Limited by that type's stock and by the feed there is altogether. */
+export const feedAvailableFor = (type, date, purchases, records) =>
+  Math.min(
+    feedAvailableOn(date, ofType(purchases, type), ofType(records, type)),
+    feedAvailableOn(date, purchases, records),
+  )
+
 /**
  * Chick cost and feed purchases come from their own records. The expense list
  * has no "feed" category, so the same money cannot be counted twice.
@@ -57,7 +76,11 @@ export function feedOutlook(purchases, records, activeBatchIds) {
   const recentDates = [...new Set(active.map((r) => r.date))].sort().slice(-7)
   const used = sum(active.filter((r) => recentDates.includes(r.date)), 'feedKg')
   const dailyUse = recentDates.length ? used / recentDates.length : 0
-  const daysLeft = dailyUse > 0 ? stock / dailyUse : null
-  const isLow = activeBatchIds.length > 0 && (stock <= 0 || (daysLeft !== null && daysLeft < LOW_STOCK_DAYS))
-  return { stock, dailyUse, daysLeft, isLow }
+  const byType = feedStockByType(purchases, records)
+  // Warn about the type being fed now: an empty Starter stock is normal later on.
+  const type = [...active].sort((a, b) => a.date.localeCompare(b.date)).findLast((r) => FEED_TYPES.includes(r.feedType))?.feedType
+  const remaining = type ? Math.min(byType[type], stock) : stock
+  const daysLeft = dailyUse > 0 ? remaining / dailyUse : null
+  const isLow = activeBatchIds.length > 0 && (remaining <= 0 || (daysLeft !== null && daysLeft < LOW_STOCK_DAYS))
+  return { stock, byType, type, remaining, dailyUse, daysLeft, isLow }
 }

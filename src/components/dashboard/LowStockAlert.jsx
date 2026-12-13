@@ -12,7 +12,7 @@ export default function LowStockAlert({ outlook, onBuyFeed }) {
       <div className="min-w-48 flex-1">
         <p className="font-semibold">{t('alerts.lowStockTitle')}</p>
         <p className="text-sm">
-          {t('alerts.lowStock', { kg: formatNumber(outlook.stock) })}{' '}
+          {outlook.type ? t('alerts.lowStockType', { type: t(`feedTypes.${outlook.type}`), kg: formatNumber(outlook.remaining) }) : t('alerts.lowStock', { kg: formatNumber(outlook.remaining) })}{' '}
           {outlook.daysLeft !== null && t('alerts.daysLeft', { days: formatNumber(Math.max(outlook.daysLeft, 0), 1) })}
         </p>
       </div>

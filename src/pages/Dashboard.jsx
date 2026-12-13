@@ -14,7 +14,7 @@ import EntryForm from '../components/forms/EntryForm'
 import PageHeader from '../components/layout/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
-import { batchFinance, feedOutlook, liveChickens, totalDeaths } from '../../shared/calculations'
+import { FEED_TYPES, batchFinance, feedOutlook, liveChickens, totalDeaths } from '../../shared/calculations'
 import { formatMoney, formatNumber, todayISO } from '../utils/format'
 
 export default function Dashboard() {
@@ -65,7 +65,14 @@ export default function Dashboard() {
           tone={outlook.isLow ? 'warning' : 'default'}
           label={t('stats.feedStock')}
           value={`${formatNumber(outlook.stock, 1)} kg`}
-          detail={todays.length ? t('stats.usedToday', { kg: formatNumber(todayFeed, 1) }) : t('stats.noRecordToday')}
+          detail={
+            <>
+              {FEED_TYPES.map((type) => (
+                <span key={type} className="block">{`${t(`feedTypes.${type}`)}: ${formatNumber(outlook.byType[type], 1)} kg`}</span>
+              ))}
+              <span className="mt-1 block">{todays.length ? t('stats.usedToday', { kg: formatNumber(todayFeed, 1) }) : t('stats.noRecordToday')}</span>
+            </>
+          }
         />
         <StatCard icon={Wallet} label={t('stats.totalExpenses')} value={formatMoney(expenses)} detail={t('stats.activeBatchOnly')} />
       </div>

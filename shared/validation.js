@@ -1,6 +1,6 @@
 // Each validator returns { field: [translationKey, params] }. Keys (not text)
 // are returned so messages follow the language switcher.
-import { feedAvailableOn, liveChickens } from './calculations.js'
+import { FEED_TYPES, feedAvailableFor, liveChickens } from './calculations.js'
 
 const isBlank = (v) => v === '' || v === null || v === undefined
 
@@ -42,9 +42,13 @@ export function validateDailyRecord(values, data, today) {
     const live = liveChickens(batch, data.dailyRecords, data.sales)
     if (Number(values.deaths) > live) errors.deaths = ['errors.moreThanLive', { count: live }]
   }
-  if (!errors.date && !errors.feedKg) {
-    const available = feedAvailableOn(values.date, data.feedPurchases, data.dailyRecords)
-    if (Number(values.feedKg) > available + 1e-6) errors.feedKg = ['errors.notEnoughFeed', { kg: Math.max(available, 0) }]
+  const hasType = FEED_TYPES.includes(values.feedType)
+  if (!hasType && Number(values.feedKg) > 0) errors.feedType = ['errors.required']
+  if (!errors.date && !errors.feedKg && hasType) {
+    const available = feedAvailableFor(values.feedType, values.date, data.feedPurchases, data.dailyRecords)
+    if (Number(values.feedKg) > available + 1e-6) {
+      errors.feedKg = ['errors.notEnoughFeed', { kg: Math.max(available, 0), date: values.date }]
+    }
   }
   return errors
 }
@@ -52,6 +56,7 @@ export function validateDailyRecord(values, data, today) {
 export function validateFeedPurchase(values, data, today) {
   const errors = {}
   checkBatchAndDate(errors, values, data, today)
+  if (!FEED_TYPES.includes(values.feedType)) errors.feedType = ['errors.required']
   checkNumber(errors, values, 'kg', { exclusive: true })
   checkNumber(errors, values, 'cost', { exclusive: true })
   return errors

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { feedAvailableFor } from '../../../shared/calculations'
 import { useFarmData } from '../../context/FarmDataContext'
 import { useToast } from '../../context/ToastContext'
-import { formatMoney, todayISO } from '../../utils/format'
+import { formatMoney, formatNumber, todayISO } from '../../utils/format'
 import Button from '../common/Button'
 import Input from '../common/Input'
 import Modal from '../common/Modal'
@@ -60,6 +61,14 @@ export default function EntryForm({ collection, record, onClose }) {
     }
   }
 
+  // Shows what can be used before Save is pressed.
+  let feedHint
+  if (collection === 'dailyRecords' && values.feedType && values.date) {
+    const others = data.dailyRecords.filter((r) => r.id !== record?.id)
+    const available = feedAvailableFor(values.feedType, values.date, data.feedPurchases, others)
+    feedHint = t('forms.availableOn', { kg: formatNumber(Math.max(available, 0), 1), date: values.date })
+  }
+
   const saleTotal = Math.round((Number(values.quantity) || 0) * (Number(values.avgWeightKg) || 0) * (Number(values.pricePerKg) || 0))
   const formError = errors.form ? t(...errors.form) : saveFailed ? t('forms.saveFailed') : null
 
@@ -74,9 +83,9 @@ export default function EntryForm({ collection, record, onClose }) {
         )}
         {config.fields.map(({ name, labelKey, type, options, optionPrefix, initial: _initial, today, ...rest }) =>
           type === 'select' ? (
-            <Select key={name} label={t(labelKey)} options={options.map((o) => ({ value: o, label: t(`${optionPrefix}.${o}`) }))} {...bind(name)} />
+            <Select key={name} label={t(labelKey)} options={options.map((o) => ({ value: o, label: o ? t(`${optionPrefix}.${o}`) : t('common.choose') }))} {...bind(name)} />
           ) : (
-            <Input key={name} label={t(labelKey)} type={type} {...(today && { max: todayISO() })} {...rest} {...bind(name)} />
+            <Input key={name} label={t(labelKey)} type={type} {...(today && { max: todayISO() })} {...rest} {...bind(name)} {...(name === 'feedKg' && { hint: feedHint })} />
           ),
         )}
         {collection === 'sales' && saleTotal > 0 && (

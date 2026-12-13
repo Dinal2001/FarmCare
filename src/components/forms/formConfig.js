@@ -1,4 +1,5 @@
 // What each form shows. The rules themselves are in shared/changes.js.
+import { FEED_TYPES } from '../../../shared/calculations'
 import { HEALTH_TYPES } from '../../../shared/validation'
 
 const CATEGORIES = ['medicine', 'electricity', 'water', 'transport', 'other']
@@ -6,6 +7,9 @@ const number = (name, labelKey, extra = {}) => ({ name, labelKey, type: 'number'
 const whole = (name, labelKey, extra = {}) => number(name, labelKey, { step: 1, inputMode: 'numeric', ...extra })
 const text = (name, labelKey, extra = {}) => ({ name, labelKey, type: 'text', maxLength: 200, ...extra })
 const select = (name, labelKey, options, optionPrefix) => ({ name, labelKey, type: 'select', options, optionPrefix, initial: options[0] })
+
+// Starts empty so the type is always chosen on purpose.
+const feedType = select('feedType', 'fields.feedType', ['', ...FEED_TYPES], 'feedTypes')
 
 export const FORMS = {
   batches: {
@@ -25,6 +29,7 @@ export const FORMS = {
     addKey: 'actions.addDaily',
     editKey: 'actions.editDaily',
     fields: [
+      feedType,
       number('feedKg', 'fields.feedKg'),
       whole('deaths', 'fields.deaths', { initial: '0' }),
       number('avgWeightKg', 'fields.avgWeightOptional'),
@@ -34,7 +39,7 @@ export const FORMS = {
   feedPurchases: {
     addKey: 'actions.addFeed',
     editKey: 'actions.editFeed',
-    fields: [number('kg', 'fields.quantityKg'), number('cost', 'fields.totalCost'), text('supplier', 'fields.supplierOptional', { maxLength: 60 })],
+    fields: [feedType, number('kg', 'fields.quantityKg'), number('cost', 'fields.totalCost'), text('supplier', 'fields.supplierOptional', { maxLength: 60 })],
   },
   expenses: {
     addKey: 'actions.addExpense',

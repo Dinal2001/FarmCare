@@ -9,7 +9,7 @@ export default function RecentActivities({ data }) {
   const { t } = useTranslation()
   const code = (id) => data.batches.find((b) => b.id === id)?.code
   const rows = [
-    ...data.feedPurchases.map((p) => ({ ...p, icon: Wheat, text: t('activity.feed', { kg: formatNumber(p.kg) }), value: p.cost })),
+    ...data.feedPurchases.map((p) => ({ ...p, icon: Wheat, text: `${t('activity.feed', { kg: formatNumber(p.kg) })}${p.feedType ? ` – ${t(`feedTypes.${p.feedType}`)}` : ''}`, value: p.cost })),
     ...data.expenses.map((e) => ({ ...e, icon: Receipt, text: t(`categories.${e.category}`), value: e.amount })),
     ...data.sales.map((s) => ({ ...s, icon: ShoppingCart, text: t('activity.sale', { count: formatNumber(s.quantity) }), value: s.total })),
   ]

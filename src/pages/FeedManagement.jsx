@@ -5,6 +5,7 @@ import Card from '../components/common/Card'
 import LowStockAlert from '../components/dashboard/LowStockAlert'
 import StatCard from '../components/dashboard/StatCard'
 import PageHeader from '../components/layout/PageHeader'
+import FeedStockByType from '../components/records/FeedStockByType'
 import RecordTable from '../components/records/RecordTable'
 import { AddButton, Tabs } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
@@ -27,6 +28,7 @@ export default function FeedManagement() {
   const base = [
     { key: 'date', label: t('fields.date') },
     { key: 'batchId', label: t('fields.batch'), render: (r) => code(r.batchId) },
+    { key: 'feedType', label: t('fields.feedType'), render: (r) => (r.feedType ? t(`feedTypes.${r.feedType}`) : '—') },
   ]
 
   return (
@@ -38,6 +40,7 @@ export default function FeedManagement() {
         </div>
       </PageHeader>
       <LowStockAlert outlook={outlook} onBuyFeed={() => editor.add('feedPurchases')} />
+      <FeedStockByType outlook={outlook} />
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Wheat} tone={outlook.isLow ? 'warning' : 'default'} label={t('stats.feedStock')} value={`${formatNumber(outlook.stock, 1)} kg`} detail={t('stats.boughtMinusUsed')} />
         <StatCard icon={ShoppingBag} label={t('stats.feedBought')} value={`${formatNumber(bought, 1)} kg`} detail={formatMoney(spent)} />

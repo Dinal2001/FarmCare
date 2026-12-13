@@ -4,6 +4,7 @@ import { addDays, todayISO } from '../utils/format.js'
 
 const FEED_PRICE_PER_KG = 230
 const BAG_KG = 50
+const feedTypeAt = (age) => (age <= 14 ? 'starter' : age <= 28 ? 'grower' : 'finisher')
 
 // [age in days, value]; straight lines between the points.
 const FEED_GRAMS = [[1, 14], [7, 35], [14, 68], [21, 108], [28, 148], [35, 172], [42, 188]]
@@ -29,6 +30,7 @@ function makeRecords(batch, lastAge) {
       id: `${batch.id}-r${age}`,
       batchId: batch.id,
       date: addDays(batch.receivedDate, age),
+      feedType: feedTypeAt(age),
       feedKg: Math.round((live * interpolate(FEED_GRAMS, age)) / 1000),
       deaths,
       avgWeightKg: weighed ? Number(interpolate(WEIGHT_KG, age).toFixed(2)) : null,
@@ -37,22 +39,30 @@ function makeRecords(batch, lastAge) {
   })
 }
 
-/** Deliveries every `every` days, each covering the usage until the next one. */
+/**
+ * Deliveries every `every` days for each feed type, covering the usage until the
+ * next one. `extraKg` is left over from the last type.
+ */
 function makePurchases(batch, records, every, extraKg) {
   const purchases = []
-  for (let start = 0; start < records.length; start += every) {
-    const window = records.slice(start, start + every)
-    const last = start + every >= records.length
-    const needed = window.reduce((t, r) => t + r.feedKg, 0) + (last ? extraKg : 0)
-    const kg = Math.ceil(needed / BAG_KG) * BAG_KG
-    purchases.push({
-      id: `${batch.id}-p${start}`,
-      batchId: batch.id,
-      date: addDays(window[0].date, -1),
-      kg,
-      cost: kg * FEED_PRICE_PER_KG,
-      supplier: 'Sample Feed Stores',
-    })
+  const types = [...new Set(records.map((r) => r.feedType))]
+  for (const type of types) {
+    const used = records.filter((r) => r.feedType === type)
+    for (let start = 0; start < used.length; start += every) {
+      const window = used.slice(start, start + every)
+      const last = type === types.at(-1) && start + every >= used.length
+      const needed = window.reduce((t, r) => t + r.feedKg, 0) + (last ? extraKg : 0)
+      const kg = Math.ceil(needed / BAG_KG) * BAG_KG
+      purchases.push({
+        id: `${batch.id}-p-${type}-${start}`,
+        batchId: batch.id,
+        date: addDays(window[0].date, -1),
+        feedType: type,
+        kg,
+        cost: kg * FEED_PRICE_PER_KG,
+        supplier: 'Sample Feed Stores',
+      })
+    }
   }
   return purchases
 }

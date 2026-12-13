@@ -66,7 +66,7 @@ export default function Topbar({ onOpenMenu }) {
             {outlook.isLow ? (
               <p className="flex gap-2 text-sm">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
-                {t('alerts.lowStock', { kg: formatNumber(outlook.stock) })}
+                {outlook.type ? t('alerts.lowStockType', { type: t(`feedTypes.${outlook.type}`), kg: formatNumber(outlook.remaining) }) : t('alerts.lowStock', { kg: formatNumber(outlook.remaining) })}
               </p>
             ) : (
               !reminders.length && <p className="text-sm text-muted">{t('topbar.noNotifications')}</p>

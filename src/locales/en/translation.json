@@ -18,7 +18,8 @@
     "showMore": "Show more",
     "allBatches": "All batches",
     "needBatch": "Add a batch first",
-    "filtered": "For the selected filters"
+    "filtered": "For the selected filters",
+    "choose": "Choose…"
   },
   "nav": {
     "main": "Main menu",
@@ -104,7 +105,8 @@
     "incomeMinusExpenses": "Income minus expenses",
     "batches": "Batches",
     "received": "Chickens received",
-    "atEndDate": "On the last day of the range"
+    "atEndDate": "On the last day of the range",
+    "inUseNow": "In use now"
   },
   "fields": {
     "date": "Date",
@@ -144,7 +146,8 @@
     "healthType": "Record type",
     "healthTitle": "Vaccine, medicine or problem",
     "nextDate": "Next date (optional)",
-    "nextDateShort": "Next date"
+    "nextDateShort": "Next date",
+    "feedType": "Feed type"
   },
   "charts": {
     "growth": "Chicken growth",
@@ -160,7 +163,9 @@
   "alerts": {
     "lowStockTitle": "Low feed stock",
     "lowStock": "Only {{kg}} kg of feed is left.",
-    "daysLeft": "About {{days}} days at the current rate."
+    "daysLeft": "About {{days}} days at the current rate.",
+    "lowStockType": "Only {{kg}} kg of {{type}} is left.",
+    "unsetFeed": "{{kg}} kg is from entries with no feed type. Edit those purchases and daily records and choose a type."
   },
   "actions": {
     "title": "Quick actions",
@@ -205,7 +210,8 @@
     "deleted": "Deleted",
     "deleteConfirm": "Delete the record “{{item}}”? This cannot be undone.",
     "saleHint": "Fill in the price per kg, or the total amount.",
-    "healthHint": "For record keeping only. Ask a veterinarian about diagnosis and treatment."
+    "healthHint": "For record keeping only. Ask a veterinarian about diagnosis and treatment.",
+    "availableOn": "Available on {{date}}: {{kg}} kg"
   },
   "errors": {
     "required": "Please fill in this field",
@@ -218,7 +224,7 @@
     "beforeBatch": "The batch arrived on {{date}}. Choose that day or later.",
     "duplicateRecord": "This batch already has a record for this date",
     "moreThanLive": "Only {{count}} live chickens are in this batch",
-    "notEnoughFeed": "Not enough feed. Available: {{kg}} kg",
+    "notEnoughFeed": "Not enough of this feed on {{date}}. Available: {{kg}} kg",
     "duplicateCode": "This batch ID is already used",
     "invalidDate": "Enter a valid date",
     "batchCompleted": "This batch is completed. Reopen it to add records.",
@@ -268,5 +274,10 @@
     "reset": "Reset sample data",
     "resetConfirm": "Remove your changes and restore the sample data?",
     "resetDone": "Sample data restored"
+  },
+  "feedTypes": {
+    "starter": "Starter Feed",
+    "grower": "Grower Feed",
+    "finisher": "Finisher Feed"
   }
 }

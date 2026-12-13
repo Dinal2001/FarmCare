@@ -62,6 +62,7 @@ export default function DailyRecords() {
           columns={[
             { key: 'date', label: t('fields.date') },
             { key: 'batchId', label: t('fields.batch'), render: (r) => code(r.batchId) },
+            { key: 'feedType', label: t('fields.feedType'), render: (r) => (r.feedType ? t(`feedTypes.${r.feedType}`) : '—') },
             feedColumn,
             deathColumn,
             { key: 'avgWeightKg', label: t('fields.avgWeight'), align: 'right', render: (r) => r.avgWeightKg ?? '—' },

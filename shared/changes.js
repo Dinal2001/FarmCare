@@ -1,5 +1,5 @@
 // One place for every add, edit and delete. The server and demo mode both use it.
-import { feedAvailableOn, liveChickens } from './calculations.js'
+import { FEED_TYPES, feedAvailableOn, liveChickens } from './calculations.js'
 import { validateBatch, validateDailyRecord, validateExpense, validateFeedPurchase, validateHealthRecord, validateSale } from './validation.js'
 
 const num = (v) => Number(v)
@@ -12,12 +12,12 @@ export const RECORD_TYPES = {
     toItem: (v) => ({ ...v, initialQty: num(v.initialQty), purchaseCost: num(v.purchaseCost), status: v.status === 'completed' ? 'completed' : 'active' }),
   },
   dailyRecords: {
-    fields: ['batchId', 'date', 'feedKg', 'deaths', 'avgWeightKg', 'notes'],
+    fields: ['batchId', 'date', 'feedType', 'feedKg', 'deaths', 'avgWeightKg', 'notes'],
     validate: validateDailyRecord,
     toItem: (v) => ({ ...v, feedKg: num(v.feedKg), deaths: num(v.deaths), avgWeightKg: optionalNum(v.avgWeightKg) }),
   },
   feedPurchases: {
-    fields: ['batchId', 'date', 'kg', 'cost', 'supplier'],
+    fields: ['batchId', 'date', 'feedType', 'kg', 'cost', 'supplier'],
     validate: validateFeedPurchase,
     toItem: (v) => ({ ...v, kg: num(v.kg), cost: num(v.cost) }),
   },
@@ -47,7 +47,13 @@ const rows = (data, name) => data[name] ?? []
 
 /** Problems that would exist across the whole farm after a change. */
 function brokenRule(data) {
-  if (feedAvailableOn('0000-00-00', rows(data, 'feedPurchases'), rows(data, 'dailyRecords')) < -1e-6) return 'errors.stockNegative'
+  const purchases = rows(data, 'feedPurchases')
+  const records = rows(data, 'dailyRecords')
+  // All feed together, then each type. Old entries without a type only count in the total.
+  for (const type of [null, ...FEED_TYPES]) {
+    const only = (list) => (type ? list.filter((r) => r.feedType === type) : list)
+    if (feedAvailableOn('0000-00-00', only(purchases), only(records)) < -1e-6) return 'errors.stockNegative'
+  }
   for (const batch of data.batches) {
     if (liveChickens(batch, data.dailyRecords, data.sales) < 0) return 'errors.liveNegative'
     const early = LINKED.some((name) => rows(data, name).some((r) => r.batchId === batch.id && r.date < batch.receivedDate))
