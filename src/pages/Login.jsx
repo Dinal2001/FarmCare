@@ -5,6 +5,7 @@ import Button from '../components/common/Button'
 import FarmArt from '../components/common/FarmArt'
 import Input from '../components/common/Input'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
+import ThemeToggle from '../components/layout/ThemeToggle'
 import { useAuth } from '../context/AuthContext'
 
 const AUTH_ERRORS = {
@@ -113,7 +114,7 @@ export default function Login() {
           </span>
           <h1 className="mt-3 text-2xl font-bold">FarmCare</h1>
           <p className="text-sm text-muted">{t('login.subtitle')}</p>
-          <div className="my-5 flex justify-center"><LanguageSwitcher /></div>
+          <div className="my-5 flex justify-center gap-2"><LanguageSwitcher /><ThemeToggle /></div>
           {isDemo ? (
             <>
               <p className="mb-4 rounded-lg bg-page p-3 text-xs">{t('login.demoNote')}</p>

@@ -57,7 +57,7 @@ export default function Reports() {
           <CartesianGrid stroke={COLORS.grid} horizontal={false} />
           <XAxis type="number" tickFormatter={formatMoneyShort} {...axisProps} />
           <YAxis type="category" dataKey="label" width={100} {...axisProps} />
-          <Tooltip formatter={(v) => [formatMoney(v), t('fields.amount')]} cursor={{ fill: '#F1F4F2' }} {...tooltipProps} />
+          <Tooltip formatter={(v) => [formatMoney(v), t('fields.amount')]} cursor={{ fill: 'var(--color-page)' }} {...tooltipProps} />
           <Bar dataKey="amount" fill={COLORS.green} radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
         </BarChart>
       </ChartCard>

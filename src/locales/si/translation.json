@@ -298,5 +298,10 @@
     "starter": "Starter ආහාර",
     "grower": "Grower ආහාර",
     "finisher": "Finisher ආහාර"
+  },
+  "theme": {
+    "title": "පෙනුම",
+    "dark": "අඳුරු තේමාව",
+    "light": "ආලෝක තේමාව"
   }
 }

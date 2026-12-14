@@ -298,5 +298,10 @@
     "starter": "Starter Feed",
     "grower": "Grower Feed",
     "finisher": "Finisher Feed"
+  },
+  "theme": {
+    "title": "Appearance",
+    "dark": "Dark mode",
+    "light": "Light mode"
   }
 }

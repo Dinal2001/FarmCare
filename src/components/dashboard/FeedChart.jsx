@@ -43,13 +43,13 @@ export default function FeedChart({ batch, records, className }) {
         <CartesianGrid stroke={COLORS.grid} strokeDasharray="4 4" vertical={false} />
         <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} minTickGap={12} {...axisProps} />
         <YAxis width={52} {...axisProps} />
-        <Tooltip formatter={(v) => [`${formatNumber(v, 1)} kg`, t('fields.feedKg')]} cursor={{ fill: '#F4F6F5' }} {...tooltipProps} />
+        <Tooltip formatter={(v) => [`${formatNumber(v, 1)} kg`, t('fields.feedKg')]} cursor={{ fill: 'var(--color-page)' }} {...tooltipProps} />
         {/* The most recent day is drawn darker. */}
         <Bar
           dataKey="feed"
           maxBarSize={26}
           isAnimationActive={animate}
-          shape={(props) => <Rectangle {...props} radius={[8, 8, 8, 8]} fill={props.index === rows.length - 1 ? '#123D2B' : '#9CC4AF'} />}
+          shape={(props) => <Rectangle {...props} radius={[8, 8, 8, 8]} fill={props.index === rows.length - 1 ? 'var(--chart-latest)' : 'var(--chart-bar)'} />}
         />
       </BarChart>
     </ChartCard>

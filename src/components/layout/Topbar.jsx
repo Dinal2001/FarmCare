@@ -9,6 +9,7 @@ import { feedOutlook } from '../../../shared/calculations'
 import { formatNumber } from '../../utils/format'
 import ConfirmDialog from '../common/ConfirmDialog'
 import LanguageSwitcher from './LanguageSwitcher'
+import ThemeToggle from './ThemeToggle'
 import { NAV_ITEMS } from './navItems'
 
 const iconButton = 'relative grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-page'
@@ -56,6 +57,8 @@ export default function Topbar({ onOpenMenu }) {
       )}
       <h1 className="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold sm:text-xl">{title}</h1>
       <LanguageSwitcher />
+      {/* On phones this lives in the profile menu, to leave room for the title. */}
+      <ThemeToggle className="hidden sm:inline-flex" />
       <div ref={actionsRef} className="relative flex items-center">
         <button type="button" onClick={() => toggle('alerts')} aria-expanded={openPanel === 'alerts'} aria-label={t('topbar.notifications')} className={iconButton}>
           <Bell size={20} aria-hidden="true" />
@@ -87,6 +90,7 @@ export default function Topbar({ onOpenMenu }) {
           <div className={panel}>
             <p className="text-sm font-semibold">{user.name}</p>
             <p className="mb-2 text-xs text-muted">{t(`roles.${user.role}`)}</p>
+            <ThemeToggle withLabel className="mb-1 flex w-full sm:hidden" />
             <button
               type="button"
               onClick={() => {

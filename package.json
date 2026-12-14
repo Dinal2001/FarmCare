@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k -n server,web \"npm run server\" \"vite\"",
     "server": "npm --prefix server run dev",
     "build": "vite build",
     "preview": "vite preview",
@@ -27,6 +27,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2"
   }

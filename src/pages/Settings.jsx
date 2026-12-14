@@ -6,6 +6,7 @@ import Card from '../components/common/Card'
 import ConfirmDialog from '../components/common/ConfirmDialog'
 import Input from '../components/common/Input'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
+import ThemeToggle from '../components/layout/ThemeToggle'
 import PageHeader from '../components/layout/PageHeader'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
@@ -162,6 +163,9 @@ export default function Settings() {
           <div className="flex">
             <LanguageSwitcher />
           </div>
+        </Card>
+        <Card title={t('theme.title')} subtitle={t('settings.languageNote')}>
+          <ThemeToggle withLabel />
         </Card>
         {isDemo ? (
           <Card title={t('settings.demoTitle')} subtitle={t('common.sampleBanner')}>

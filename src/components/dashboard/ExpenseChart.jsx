@@ -33,7 +33,7 @@ export default function ExpenseChart({ data }) {
         <CartesianGrid stroke={COLORS.grid} vertical={false} />
         <XAxis dataKey="batch" {...axisProps} />
         <YAxis width={68} tickFormatter={formatMoneyShort} {...axisProps} />
-        <Tooltip formatter={(v, name) => [formatMoney(v), name]} cursor={{ fill: '#F1F4F2' }} {...tooltipProps} />
+        <Tooltip formatter={(v, name) => [formatMoney(v), name]} cursor={{ fill: 'var(--color-page)' }} {...tooltipProps} />
         <Bar dataKey="income" name={t('fields.income')} fill={COLORS.green} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={animate} />
         <Bar dataKey="expenses" name={t('fields.expenses')} fill={COLORS.amber} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={animate} />
       </BarChart>

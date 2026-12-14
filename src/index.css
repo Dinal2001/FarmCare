@@ -5,6 +5,11 @@
   --color-secondary: #1d6846;
   --color-page: #edf2ee;
   --color-accent: #f2b441;
+  --chart-green: #17724a;
+  --chart-amber: #d99a32;
+  --chart-bar: #9cc4af;
+  --chart-latest: #123d2b;
+  --page-glow: #dcebe1;
   --color-card: #ffffff;
   --color-ink: #26352d;
   --color-muted: #5f6f66;
@@ -16,7 +21,7 @@
 
 body {
   margin: 0;
-  background: radial-gradient(70rem 30rem at 100% 0, #dcebe1 0, transparent 70%) fixed, var(--color-page);
+  background: radial-gradient(70rem 30rem at 100% 0, var(--page-glow) 0, transparent 70%) fixed, var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -66,6 +71,27 @@ tbody tr:hover { background: var(--color-page); }
 .hero [data-variant]:hover { filter: brightness(1.1); }
 .hero .text-muted { color: rgb(255 255 255 / 0.85); }
 .hero :focus-visible, aside :focus-visible { outline-color: #fff; }
+
+/* Dark mode. Surfaces and text change through the colour variables. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #0d1511;
+  --color-card: #15211b;
+  --color-ink: #e6efe9;
+  --color-muted: #9fb2a7;
+  --color-line: #2a3d33;
+  --color-danger: #e26d6d;
+  --chart-green: #2e9d6b;
+  --chart-amber: #c98a24;
+  --chart-bar: #35664f;
+  --chart-latest: #7fd1a6;
+  --page-glow: #12261c;
+}
+/* The deep greens are too dim as text or highlights on a dark surface. */
+:root[data-theme='dark'] :is(main, header, dialog) :is(.text-primary, .text-secondary, .hover\:text-primary:hover):not(.bg-accent, .bg-accent *, .bg-white, .bg-white *) { color: #7fd1a6; }
+:root[data-theme='dark'] :is(main, header) button[aria-pressed='true'] { background: #2a7d57; color: #fff; }
+:root[data-theme='dark'] :is(main, dialog) [data-variant='primary']:not(.hero *) { background: linear-gradient(135deg, #2f8a60, #1f6e4a); }
+:root[data-theme='dark'] .border-white { border-color: var(--color-line); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

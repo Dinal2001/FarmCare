@@ -23,10 +23,10 @@ export default function FeedLevel({ outlook, bought }) {
     <Card title={t('charts.feedLevel')} subtitle={t('charts.feedLevelNote')}>
       <div className="relative mx-auto size-40">
         <svg viewBox="0 0 128 128" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="64" cy="64" r={R} fill="none" stroke="#E4EBE6" strokeWidth="14" />
+          <circle cx="64" cy="64" r={R} fill="none" stroke="var(--color-line)" strokeWidth="14" />
           <circle
             cx="64" cy="64" r={R} fill="none" strokeWidth="14" strokeLinecap="round"
-            stroke={outlook.isLow ? '#D99A32' : '#17724A'}
+            stroke={outlook.isLow ? 'var(--chart-amber)' : 'var(--chart-green)'}
             strokeDasharray={LENGTH}
             strokeDashoffset={LENGTH * (1 - drawn)}
             className="transition-[stroke-dashoffset] duration-1000 ease-out"
