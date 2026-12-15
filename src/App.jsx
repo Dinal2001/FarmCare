@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import { useAuth } from './context/AuthContext'
 import { FarmDataProvider } from './context/FarmDataContext'
+import { canOpen } from './components/layout/navItems'
 
 const PAGES = {
   '/': lazy(() => import('./pages/Dashboard')),
@@ -27,7 +28,7 @@ export default function App() {
     <FarmDataProvider key={user.uid} isDemo={isDemo}>
       <Routes>
         <Route element={<MainLayout />}>
-          {Object.entries(PAGES).map(([path, Page]) => (
+          {Object.entries(PAGES).filter(([path]) => canOpen(user, path)).map(([path, Page]) => (
             <Route
               key={path}
               path={path}

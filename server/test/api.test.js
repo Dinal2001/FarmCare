@@ -9,11 +9,22 @@ let server
 let base
 
 before(async () => {
+  const claims = new Map() // stands in for the roles stored on Firebase accounts
   const verifyToken = async (token) => {
     if (!token.startsWith('user-')) throw new Error('bad token')
-    return { uid: token }
+    return { uid: token, ...claims.get(token) }
   }
-  const app = createApp({ store: createMemoryStore(), verifyToken, today: () => '2026-03-10' })
+  let made = 0
+  const accounts = {
+    create: async ({ email, farmId }) => {
+      if (email === 'taken@example.com') throw Object.assign(new Error(), { code: 'auth/email-already-exists' })
+      const uid = `user-w${++made}`
+      claims.set(uid, { role: 'worker', farmId })
+      return uid
+    },
+    remove: async () => {},
+  }
+  const app = createApp({ store: createMemoryStore(), accounts, verifyToken, today: () => '2026-03-10' })
   await new Promise((resolve) => (server = app.listen(0, resolve)))
   base = `http://localhost:${server.address().port}/api`
 })
@@ -46,9 +57,9 @@ test('saves records and enforces the business rules', async () => {
 
   assert.equal((await call('/batches', { body: batch })).body.errors.code[0], 'errors.duplicateCode')
 
-  const day = { batchId, date: '2026-03-02', feedKg: '10', deaths: '1' }
+  const day = { batchId, feedType: 'starter', date: '2026-03-02', feedKg: '10', deaths: '1' }
   assert.equal((await call('/dailyRecords', { body: day })).body.errors.feedKg[0], 'errors.notEnoughFeed')
-  await call('/feedPurchases', { body: { batchId, date: '2026-03-01', kg: 50, cost: 11500 } })
+  await call('/feedPurchases', { body: { batchId, feedType: 'starter', date: '2026-03-01', kg: 50, cost: 11500 } })
   assert.equal((await call('/dailyRecords', { body: day })).status, 201)
   assert.equal((await call('/dailyRecords', { body: day })).body.errors.date[0], 'errors.duplicateRecord')
 
@@ -80,8 +91,8 @@ test('records can be edited and deleted only when the farm stays consistent', as
   const del = (path) => call(path, { user, method: 'DELETE' })
 
   const batchId = (await post('/batches', batch)).body.id
-  const feedId = (await post('/feedPurchases', { batchId, date: '2026-03-01', kg: 50, cost: 100 })).body.id
-  const day = { batchId, date: '2026-03-02', feedKg: 40, deaths: 5 }
+  const feedId = (await post('/feedPurchases', { batchId, feedType: 'starter', date: '2026-03-01', kg: 50, cost: 100 })).body.id
+  const day = { batchId, feedType: 'starter', date: '2026-03-02', feedKg: 40, deaths: 5 }
   const dayId = (await post('/dailyRecords', day)).body.id
 
   assert.equal((await del(`/feedPurchases/${feedId}`)).body.errors.form[0], 'errors.stockNegative')
@@ -162,4 +173,54 @@ test('seeding fills an empty farm once, within the batch write limit', async () 
   assert.equal(new Set(written).size, count)
   empty = false
   assert.equal(await seedFarm(db, 'u1'), 0)
+})
+
+test('a worker adds farm details but never receives the money the owner entered', async () => {
+  const owner = 'user-boss'
+  const post = (path, body, user = owner) => call(path, { user, body })
+  const batchId = (await post('/batches', batch)).body.id
+  await post('/feedPurchases', { batchId, feedType: 'starter', date: '2026-03-01', kg: 100, cost: 23000 })
+  await post('/expenses', { batchId, date: '2026-03-02', category: 'water', amount: 700 })
+  await post('/sales', { batchId, date: '2026-03-03', quantity: 5, avgWeightKg: 2, pricePerKg: 600 })
+
+  const who = { name: 'Kamal', email: 'kamal@example.com', password: 'secret123' }
+  assert.equal((await post('/workers', { ...who, password: '1' })).body.errors.password[0], 'login.weakPassword')
+  assert.equal((await post('/workers', { ...who, email: 'taken@example.com' })).body.errors.email[0], 'login.emailInUse')
+  const worker = (await post('/workers', who)).body.id
+  assert.equal((await call('/workers', { user: owner })).body.length, 1)
+
+  const farm = (await call('/farm', { user: worker })).body
+  assert.equal(farm.batches[0].purchaseCost, undefined)
+  assert.equal(farm.feedPurchases[0].cost, undefined)
+  assert.equal(farm.feedPurchases[0].kg, 100)
+  assert.deepEqual(farm.expenses, [])
+  assert.equal(farm.sales[0].quantity, 5)
+  assert.equal(farm.sales[0].total, undefined)
+  assert.equal(farm.sales[0].pricePerKg, undefined)
+
+  // What the worker adds lands in the owner's farm, amounts and all.
+  const bought = await post('/feedPurchases', { batchId, feedType: 'grower', date: '2026-03-04', kg: 50, cost: 9000 }, worker)
+  assert.equal(bought.status, 201)
+  const day = await post('/dailyRecords', { batchId, feedType: 'starter', date: '2026-03-04', feedKg: 10, deaths: 1 }, worker)
+  assert.equal(day.status, 201)
+  assert.equal((await call('/farm', { user: owner })).body.feedPurchases.length, 2)
+  assert.equal((await call('/farm', { user: worker })).body.feedPurchases[1].cost, 9000)
+
+  const edit = (path, body, user = worker) => call(path, { user, body, method: 'PUT' })
+  assert.equal((await edit(`/dailyRecords/${day.body.id}`, { batchId, feedType: 'starter', date: '2026-03-04', feedKg: 12, deaths: 1 })).status, 200)
+  assert.equal((await edit(`/feedPurchases/${bought.body.id}`, { batchId, feedType: 'grower', date: '2026-03-04', kg: 60, cost: 9500 })).status, 200)
+  assert.equal((await edit(`/feedPurchases/${farm.feedPurchases[0].id}`, { batchId, feedType: 'starter', date: '2026-03-01', kg: 100, cost: 1 })).status, 403)
+  assert.equal((await edit(`/batches/${batchId}`, batch)).status, 403)
+  // The owner correcting the worker's entry leaves it the worker's to see.
+  await edit(`/feedPurchases/${bought.body.id}`, { batchId, feedType: 'grower', date: '2026-03-04', kg: 60, cost: 9600 }, owner)
+  assert.equal((await call('/farm', { user: worker })).body.feedPurchases[1].cost, 9600)
+
+  assert.equal((await call(`/dailyRecords/${day.body.id}`, { user: worker, method: 'DELETE' })).status, 403)
+  assert.equal((await call('/workers', { user: worker })).status, 403)
+  assert.equal((await post('/workers', who, worker)).status, 403)
+
+  // Another owner cannot remove this worker.
+  assert.equal((await call(`/workers/${worker}`, { user: 'user-other', method: 'DELETE' })).status, 404)
+  assert.equal((await call(`/workers/${worker}`, { user: owner, method: 'DELETE' })).status, 204)
+  assert.equal((await call('/farm', { user: worker })).status, 403)
 })

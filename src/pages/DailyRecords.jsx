@@ -7,6 +7,7 @@ import PageHeader from '../components/layout/PageHeader'
 import RecordTable from '../components/records/RecordTable'
 import { AddButton, BatchFilter, DateFilter, filterRows } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
+import useAccess from '../hooks/useAccess'
 import useRecordEditor from '../hooks/useRecordEditor'
 import { formatNumber } from '../utils/format'
 
@@ -14,6 +15,7 @@ export default function DailyRecords() {
   const { t } = useTranslation()
   const { data } = useFarmData()
   const editor = useRecordEditor()
+  const access = useAccess()
   const [filter, setFilter] = useState({ batchId: '', from: '', to: '' })
   const set = (key) => (value) => setFilter((f) => ({ ...f, [key]: value }))
   const code = (id) => data.batches.find((b) => b.id === id)?.code
@@ -58,7 +60,7 @@ export default function DailyRecords() {
           rows={rows}
           emptyMessage={t('records.empty')}
           onEdit={(r) => editor.edit('dailyRecords', r)}
-          onDelete={(r) => editor.remove('dailyRecords', r)}
+          onDelete={access.canDelete ? (r) => editor.remove('dailyRecords', r) : undefined}
           columns={[
             { key: 'date', label: t('fields.date') },
             { key: 'batchId', label: t('fields.batch'), render: (r) => code(r.batchId) },

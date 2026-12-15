@@ -17,7 +17,8 @@ export const daysBetween = (from, to) =>
 export const formatNumber = (value, maximumFractionDigits = 0) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits }).format(value)
 
-export const formatMoney = (value) => `${value < 0 ? '-' : ''}Rs. ${formatNumber(Math.abs(value))}`
+// A missing amount is one this person is not allowed to see.
+export const formatMoney = (value) => (Number.isFinite(value) ? `${value < 0 ? '-' : ''}Rs. ${formatNumber(Math.abs(value))}` : '—')
 
 export const formatMoneyShort = (value) =>
   `Rs. ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`

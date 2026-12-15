@@ -1,14 +1,16 @@
 import { Bird } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../../context/AuthContext'
 import { useFarmData } from '../../context/FarmDataContext'
 import { daysBetween, todayISO } from '../../utils/format'
-import { NAV_ITEMS } from './navItems'
+import { canOpen, NAV_ITEMS } from './navItems'
 
 /** `compact` shows icons only between the md and lg breakpoints (tablets). */
 export default function Sidebar({ compact = false, onNavigate }) {
   const { t } = useTranslation()
   const { data } = useFarmData()
+  const { user } = useAuth()
   const batch = data.batches.filter((b) => b.status === 'active').at(-1)
   const labelClass = compact ? 'sr-only lg:not-sr-only' : ''
 
@@ -25,7 +27,7 @@ export default function Sidebar({ compact = false, onNavigate }) {
       </div>
 
       <nav aria-label={t('nav.main')} className="flex flex-col gap-1 px-3 pb-4">
-        {NAV_ITEMS.map(({ path, group, labelKey, icon: Icon }) => (
+        {NAV_ITEMS.filter((item) => canOpen(user, item.path)).map(({ path, group, labelKey, icon: Icon }) => (
           <div key={path}>
             {group && (
               <p className={`px-3 pt-4 pb-1.5 text-xs font-medium text-white/50 ${compact ? 'hidden lg:block' : ''}`}>{t(group)}</p>

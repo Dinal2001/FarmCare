@@ -14,18 +14,15 @@ const AUTH_ERRORS = {
   'auth/invalid-credential': 'login.wrongDetails',
   'auth/user-not-found': 'login.wrongDetails',
   'auth/wrong-password': 'login.wrongDetails',
-  'auth/email-already-in-use': 'login.emailInUse',
   'auth/invalid-email': 'login.invalidEmail',
-  'auth/weak-password': 'login.weakPassword',
   'auth/too-many-requests': 'login.tooMany',
   'auth/network-request-failed': 'login.network',
 }
 
 function AccountForm() {
   const { t } = useTranslation()
-  const { login, register } = useAuth()
-  const [isNew, setIsNew] = useState(false)
-  const [values, setValues] = useState({ name: '', email: '', password: '' })
+  const { login } = useAuth()
+  const [values, setValues] = useState({ email: '', password: '' })
   const [errorKey, setErrorKey] = useState(null)
   const [errorCode, setErrorCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -40,13 +37,12 @@ function AccountForm() {
   const submit = async (event) => {
     event.preventDefault()
     const email = values.email.trim()
-    const name = values.name.trim()
-    if (!email || !values.password || (isNew && !name)) return setErrorKey('login.fillAll')
+    if (!email || !values.password) return setErrorKey('login.fillAll')
     setBusy(true)
     setErrorKey(null)
     setErrorCode('')
     try {
-      await (isNew ? register(name, email, values.password) : login(email, values.password))
+      await login(email, values.password)
     } catch (error) {
       setErrorKey(AUTH_ERRORS[error.code] ?? 'login.failed')
       // Show the Firebase code for problems we have no plain message for.
@@ -57,24 +53,12 @@ function AccountForm() {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-3 text-left">
-      {isNew && <Input label={t('login.name')} autoComplete="name" {...bind('name')} />}
       <Input label={t('login.email')} type="email" autoComplete="email" {...bind('email')} />
-      <Input label={t('login.password')} type="password" autoComplete={isNew ? 'new-password' : 'current-password'} hint={isNew ? t('login.passwordHint') : undefined} {...bind('password')} />
+      <Input label={t('login.password')} type="password" autoComplete="current-password" {...bind('password')} />
       {errorKey && <p role="alert" className="text-sm font-medium text-danger">{t(errorKey)} {errorCode && <code className="block break-all text-xs">{errorCode}</code>}</p>}
       <Button type="submit" className="w-full disabled:opacity-60" disabled={busy}>
-        {t(isNew ? 'login.create' : 'login.signIn')}
+        {t('login.signIn')}
       </Button>
-      <button
-        type="button"
-        onClick={() => {
-          setIsNew(!isNew)
-          setErrorKey(null)
-          setErrorCode('')
-        }}
-        className="min-h-11 w-full cursor-pointer text-sm font-medium text-secondary underline"
-      >
-        {t(isNew ? 'login.haveAccount' : 'login.noAccount')}
-      </button>
     </form>
   )
 }

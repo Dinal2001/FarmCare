@@ -9,6 +9,7 @@ import FeedStockByType from '../components/records/FeedStockByType'
 import RecordTable from '../components/records/RecordTable'
 import { AddButton, Tabs } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
+import useAccess from '../hooks/useAccess'
 import useRecordEditor from '../hooks/useRecordEditor'
 import { feedOutlook } from '../../shared/calculations'
 import { formatMoney, formatNumber } from '../utils/format'
@@ -17,6 +18,7 @@ export default function FeedManagement() {
   const { t } = useTranslation()
   const { data } = useFarmData()
   const editor = useRecordEditor()
+  const access = useAccess()
   const [tab, setTab] = useState('purchases')
   const code = (id) => data.batches.find((b) => b.id === id)?.code
 
@@ -43,7 +45,7 @@ export default function FeedManagement() {
       <FeedStockByType outlook={outlook} />
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Wheat} tone={outlook.isLow ? 'warning' : 'default'} label={t('stats.feedStock')} value={`${formatNumber(outlook.stock, 1)} kg`} detail={t('stats.boughtMinusUsed')} />
-        <StatCard icon={ShoppingBag} label={t('stats.feedBought')} value={`${formatNumber(bought, 1)} kg`} detail={formatMoney(spent)} />
+        <StatCard icon={ShoppingBag} label={t('stats.feedBought')} value={`${formatNumber(bought, 1)} kg`} detail={access.isWorker ? t('stats.allBatches') : formatMoney(spent)} />
         <StatCard icon={Utensils} label={t('stats.feedUsed')} value={`${formatNumber(used, 1)} kg`} detail={t('stats.allBatches')} />
       </div>
       <Tabs
@@ -61,7 +63,8 @@ export default function FeedManagement() {
             caption={t('pages.purchaseHistory')}
             rows={data.feedPurchases}
             onEdit={(r) => editor.edit('feedPurchases', r)}
-            onDelete={(r) => editor.remove('feedPurchases', r)}
+            onDelete={access.canDelete ? (r) => editor.remove('feedPurchases', r) : undefined}
+            canEdit={(r) => access.canEdit('feedPurchases', r)}
             columns={[
               ...base,
               { key: 'kg', label: t('fields.quantityKg'), align: 'right', render: (r) => formatNumber(r.kg, 1) },
@@ -76,7 +79,7 @@ export default function FeedManagement() {
             caption={t('pages.usageHistory')}
             rows={data.dailyRecords.filter((r) => r.feedKg > 0)}
             onEdit={(r) => editor.edit('dailyRecords', r)}
-            onDelete={(r) => editor.remove('dailyRecords', r)}
+            onDelete={access.canDelete ? (r) => editor.remove('dailyRecords', r) : undefined}
             columns={[...base, { key: 'feedKg', label: t('fields.feedKg'), align: 'right', render: (r) => formatNumber(r.feedKg, 1) }]}
           />
         )}

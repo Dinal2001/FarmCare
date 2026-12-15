@@ -8,7 +8,7 @@ const PAGE = 15
 const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-page'
 
 /** Newest first, a few at a time, with optional edit and delete buttons. */
-export default function RecordTable({ caption, columns, rows, emptyMessage, onEdit, onDelete }) {
+export default function RecordTable({ caption, columns, rows, emptyMessage, onEdit, onDelete, canEdit }) {
   const { t } = useTranslation()
   const [limit, setLimit] = useState(PAGE)
   const sorted = [...rows].reverse().sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
@@ -22,12 +22,16 @@ export default function RecordTable({ caption, columns, rows, emptyMessage, onEd
           align: 'right',
           render: (row) => (
             <span className="inline-flex">
-              <button type="button" className={iconButton} onClick={() => onEdit(row)} aria-label={`${t('common.edit')} ${row.date ?? ''}`}>
-                <Pencil size={17} aria-hidden="true" />
-              </button>
-              <button type="button" className={`${iconButton} text-danger`} onClick={() => onDelete(row)} aria-label={`${t('common.delete')} ${row.date ?? ''}`}>
-                <Trash2 size={17} aria-hidden="true" />
-              </button>
+              {(!canEdit || canEdit(row)) && (
+                <button type="button" className={iconButton} onClick={() => onEdit(row)} aria-label={`${t('common.edit')} ${row.date ?? ''}`}>
+                  <Pencil size={17} aria-hidden="true" />
+                </button>
+              )}
+              {onDelete && (
+                <button type="button" className={`${iconButton} text-danger`} onClick={() => onDelete(row)} aria-label={`${t('common.delete')} ${row.date ?? ''}`}>
+                  <Trash2 size={17} aria-hidden="true" />
+                </button>
+              )}
             </span>
           ),
         },

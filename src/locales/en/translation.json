@@ -48,7 +48,8 @@
     "logoutConfirmDemo": "Log out of FarmCare? Sample data changes stay until you refresh the page."
   },
   "roles": {
-    "owner": "Farm Owner / Admin"
+    "owner": "Farm Owner / Admin",
+    "worker": "Worker"
   },
   "login": {
     "subtitle": "Poultry Farm Management System",
@@ -303,5 +304,18 @@
     "title": "Appearance",
     "dark": "Dark mode",
     "light": "Light mode"
+  },
+  "workers": {
+    "title": "Workers",
+    "note": "Workers can add and edit farm details. They cannot see profit.",
+    "add": "Add worker",
+    "remove": "Remove worker",
+    "removeConfirm": "Remove {{name}}? They will not be able to sign in. The records they added stay.",
+    "none": "No workers yet.",
+    "added": "Worker added",
+    "removed": "Worker removed",
+    "loadFailed": "Could not load the workers. Check that the server is running.",
+    "moneyNote": "Add expenses and sales. You see the amounts you entered yourself.",
+    "name": "Worker's name"
   }
 }

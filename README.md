@@ -37,11 +37,21 @@ Then:
 cd server
 npm install
 cd ..
-npm run server            # terminal 1: API on port 4000
-npm run dev               # terminal 2: website on http://localhost:5173
+npm run dev               # starts the API (port 4000) and the website (http://localhost:5173)
 ```
 
-Open the website, create an account, then press **Add batch**.
+Create the owner account in the Firebase console (**Authentication → Users →
+Add user**), sign in on the website, then press **Add batch**.
+
+## Owner and workers
+
+- The owner adds and removes workers under **Settings → Workers**.
+- Workers add farm details and can edit daily and health records, plus the money
+  records they entered themselves. Only the owner can delete.
+- Workers get no profit or reports, and the server never sends them amounts that
+  someone else entered.
+- The website has no public sign-up. Also turn it off in Firebase:
+  **Authentication → Settings → User actions → Enable create (sign-up)**.
 
 To fill a new, empty account with sample data for a presentation:
 
@@ -58,13 +68,11 @@ npm test                  # run `npm install` in both folders first
 
 ## Status
 
-Done: all eight pages, English/Sinhala, responsive layout, sign-up and sign-in,
+Done: all eight pages, English/Sinhala, responsive layout, sign-in, Owner and
+Worker accounts,
 API, Firestore storage, and add / edit / delete with the business rules.
 
-Not yet built: PDF export, Manager and Worker roles.
-
-Anyone who can open the website can create an account. Each account has its own
-separate farm and cannot see another's.
+Not yet built: PDF export, online hosting.
 
 ## Where things live
 

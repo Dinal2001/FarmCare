@@ -20,6 +20,12 @@ export function createFirestoreStore(db) {
   return {
     read: (uid) => readAll(uid, (query) => query.get()),
 
+    // Workers: farms/{ownerId}/workers/{workerId}
+    listMembers: async (farmId) => (await farmDoc(farmId).collection('workers').orderBy('createdAt').get()).docs.map((doc) => ({ id: doc.id, name: doc.data().name, email: doc.data().email })),
+    isMember: async (farmId, uid) => (await farmDoc(farmId).collection('workers').doc(uid).get()).exists,
+    addMember: (farmId, uid, details) => farmDoc(farmId).collection('workers').doc(uid).set({ ...details, createdAt: new Date().toISOString() }),
+    removeMember: (farmId, uid) => farmDoc(farmId).collection('workers').doc(uid).delete(),
+
     /**
      * Checks and saves in one transaction. Every write also touches the farm
      * document, so two saves at once cannot both pass the stock or duplicate checks.
@@ -31,7 +37,7 @@ export function createFirestoreStore(db) {
         await tx.get(farm)
         const data = await readAll(uid, (query) => tx.get(query))
         const result = plan(data)
-        if (result.errors || result.notFound) return result
+        if (result.errors || result.notFound || result.forbidden) return result
 
         const docId = id ?? randomUUID()
         const ref = farm.collection(collection).doc(docId)

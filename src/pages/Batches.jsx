@@ -10,6 +10,7 @@ import PageHeader from '../components/layout/PageHeader'
 import { Tabs } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
 import { useToast } from '../context/ToastContext'
+import useAccess from '../hooks/useAccess'
 import useRecordEditor from '../hooks/useRecordEditor'
 import { batchFinance, liveChickens, mortalityRate, totalDeaths, totalSold } from '../../shared/calculations'
 import { daysBetween, formatMoney, formatNumber, todayISO } from '../utils/format'
@@ -33,6 +34,7 @@ export default function Batches() {
   const { data, updateItem } = useFarmData()
   const showToast = useToast()
   const editor = useRecordEditor()
+  const access = useAccess()
   const [tab, setTab] = useState('active')
   const [viewing, setViewing] = useState(null)
   const [changing, setChanging] = useState(null)
@@ -70,9 +72,13 @@ export default function Batches() {
       ['fields.quantitySold', formatNumber(totalSold(data.sales, b.id))],
       ['fields.feedKg', formatNumber(data.dailyRecords.filter((r) => r.batchId === b.id).reduce((s, r) => s + r.feedKg, 0), 1)],
       ['fields.purchaseCost', formatMoney(b.purchaseCost)],
-      ['fields.expenses', formatMoney(finance.totalExpenses)],
-      ['fields.income', formatMoney(finance.income)],
-      ['fields.profit', formatMoney(finance.profit)],
+      ...(access.isWorker
+        ? []
+        : [
+            ['fields.expenses', formatMoney(finance.totalExpenses)],
+            ['fields.income', formatMoney(finance.income)],
+            ['fields.profit', formatMoney(finance.profit)],
+          ]),
     ]
   }
 
@@ -111,18 +117,24 @@ export default function Batches() {
                 <Eye size={17} aria-hidden="true" />
                 {t('common.view')}
               </Button>
-              <Button variant="outline" onClick={() => editor.edit('batches', b)}>
-                <Pencil size={17} aria-hidden="true" />
-                {t('common.edit')}
-              </Button>
-              <Button variant="outline" onClick={() => setChanging({ batch: b })}>
-                {b.status === 'active' ? <CheckCircle2 size={17} aria-hidden="true" /> : <RotateCcw size={17} aria-hidden="true" />}
-                {t(b.status === 'active' ? 'batch.complete' : 'batch.reopen')}
-              </Button>
-              <Button variant="outline" className="text-danger" onClick={() => editor.remove('batches', b)}>
-                <Trash2 size={17} aria-hidden="true" />
-                {t('common.delete')}
-              </Button>
+              {access.canEdit('batches', b) && (
+                <>
+                  <Button variant="outline" onClick={() => editor.edit('batches', b)}>
+                    <Pencil size={17} aria-hidden="true" />
+                    {t('common.edit')}
+                  </Button>
+                  <Button variant="outline" onClick={() => setChanging({ batch: b })}>
+                    {b.status === 'active' ? <CheckCircle2 size={17} aria-hidden="true" /> : <RotateCcw size={17} aria-hidden="true" />}
+                    {t(b.status === 'active' ? 'batch.complete' : 'batch.reopen')}
+                  </Button>
+                </>
+              )}
+              {access.canDelete && (
+                <Button variant="outline" className="text-danger" onClick={() => editor.remove('batches', b)}>
+                  <Trash2 size={17} aria-hidden="true" />
+                  {t('common.delete')}
+                </Button>
+              )}
             </div>
           </Card>
         ))}

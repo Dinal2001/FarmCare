@@ -19,6 +19,7 @@ import PageHeader from '../components/layout/PageHeader'
 import { Tabs } from '../components/records/Toolbar'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
+import useAccess from '../hooks/useAccess'
 import { batchFinance, feedOutlook, liveChickens, totalDeaths } from '../../shared/calculations'
 import { addDays, formatMoney, formatNumber, todayISO } from '../utils/format'
 
@@ -28,6 +29,7 @@ export default function Dashboard() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { data } = useFarmData()
+  const { isWorker } = useAccess()
   const [openForm, setOpenForm] = useState(null)
   const [selected, setSelected] = useState('')
   const [list, setList] = useState('records')
@@ -88,7 +90,7 @@ export default function Dashboard() {
       )}
       <LowStockAlert outlook={outlook} onBuyFeed={() => setOpenForm('feedPurchases')} />
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className={`grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 ${isWorker ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
         <StatCard
           icon={Bird}
           label={t('stats.totalChickens')}
@@ -122,23 +124,25 @@ export default function Dashboard() {
             </>
           }
         />
-        <StatCard
-          icon={Wallet}
-          tone="info"
-          label={t('stats.totalExpenses')}
-          value={expenses}
-          format={formatMoney}
-          detail={t('stats.thisWeek', { value: formatMoney(weekSpend) })}
-        />
+        {!isWorker && (
+          <StatCard
+            icon={Wallet}
+            tone="info"
+            label={t('stats.totalExpenses')}
+            value={expenses}
+            format={formatMoney}
+            detail={t('stats.thisWeek', { value: formatMoney(weekSpend) })}
+          />
+        )}
       </div>
 
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         <FeedChart batch={current} records={data.dailyRecords} className="xl:col-span-2" />
         <FeedLevel outlook={outlook} bought={sum(data.feedPurchases, 'kg')} />
       </div>
-      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className={`grid gap-4 sm:gap-6 ${isWorker ? '' : 'xl:grid-cols-2'}`}>
         <ChickenGrowthChart batch={current} records={data.dailyRecords} />
-        <ExpenseChart data={data} />
+        {!isWorker && <ExpenseChart data={data} />}
       </div>
 
       <div className="space-y-3">

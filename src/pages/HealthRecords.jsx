@@ -6,6 +6,7 @@ import PageHeader from '../components/layout/PageHeader'
 import RecordTable from '../components/records/RecordTable'
 import { AddButton, BatchFilter, filterRows } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
+import useAccess from '../hooks/useAccess'
 import useRecordEditor from '../hooks/useRecordEditor'
 import { upcomingReminders } from '../utils/reminders'
 
@@ -13,6 +14,7 @@ export default function HealthRecords() {
   const { t } = useTranslation()
   const { data } = useFarmData()
   const editor = useRecordEditor()
+  const access = useAccess()
   const [batchId, setBatchId] = useState('')
   const code = (id) => data.batches.find((b) => b.id === id)?.code
   const reminders = upcomingReminders(data)
@@ -45,7 +47,7 @@ export default function HealthRecords() {
           caption={t('pages.healthHistory')}
           rows={filterRows(data.healthRecords, { batchId })}
           onEdit={(r) => editor.edit('healthRecords', r)}
-          onDelete={(r) => editor.remove('healthRecords', r)}
+          onDelete={access.canDelete ? (r) => editor.remove('healthRecords', r) : undefined}
           columns={[
             { key: 'date', label: t('fields.date') },
             { key: 'batchId', label: t('fields.batch'), render: (r) => code(r.batchId) },

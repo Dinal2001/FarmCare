@@ -8,6 +8,7 @@ import PageHeader from '../components/layout/PageHeader'
 import RecordTable from '../components/records/RecordTable'
 import { AddButton, BatchFilter, Tabs, filterRows } from '../components/records/Toolbar'
 import { useFarmData } from '../context/FarmDataContext'
+import useAccess from '../hooks/useAccess'
 import useRecordEditor from '../hooks/useRecordEditor'
 import { buildReport } from '../../shared/reports'
 import { formatMoney, formatNumber } from '../utils/format'
@@ -16,6 +17,7 @@ export default function ExpensesSales() {
   const { t } = useTranslation()
   const { data } = useFarmData()
   const editor = useRecordEditor()
+  const access = useAccess()
   const [batchId, setBatchId] = useState('')
   const [tab, setTab] = useState('expenses')
   const code = (id) => data.batches.find((b) => b.id === id)?.code
@@ -34,7 +36,7 @@ export default function ExpensesSales() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('pages.moneyTitle')} subtitle={t('pages.moneySubtitle')}>
+      <PageHeader title={t('pages.moneyTitle')} subtitle={t(access.isWorker ? 'workers.moneyNote' : 'pages.moneySubtitle')}>
         <div className="flex flex-wrap gap-2">
           <AddButton label={t('actions.addExpense')} onClick={() => editor.add('expenses')} />
           <AddButton label={t('actions.addSale')} onClick={() => editor.add('sales')} />
@@ -45,11 +47,13 @@ export default function ExpensesSales() {
           <BatchFilter value={batchId} onChange={setBatchId} />
         </div>
       </Card>
+      {!access.isWorker && (
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Wallet} label={t('stats.totalExpenses')} value={formatMoney(totals.expenses)} detail={t('common.filtered')} />
         <StatCard icon={Coins} label={t('stats.totalIncome')} value={formatMoney(totals.sales)} detail={t('common.filtered')} />
         <StatCard icon={TrendingUp} tone={totals.profit < 0 ? 'danger' : 'default'} label={t('fields.profit')} value={formatMoney(totals.profit)} detail={t('stats.incomeMinusExpenses')} />
       </div>
+      )}
       <Tabs
         active={tab}
         onChange={setTab}
@@ -60,6 +64,7 @@ export default function ExpensesSales() {
       />
       {tab === 'expenses' ? (
         <div className="grid gap-4 xl:grid-cols-3">
+          {!access.isWorker && (
           <Card title={t('pages.byCategory')} subtitle={t('pages.byCategoryNote')}>
             <DataTable
               caption={t('pages.byCategory')}
@@ -70,12 +75,14 @@ export default function ExpensesSales() {
               ]}
             />
           </Card>
-          <Card title={t('pages.otherExpenses')} className="xl:col-span-2">
+          )}
+          <Card title={t('pages.otherExpenses')} className={access.isWorker ? 'xl:col-span-3' : 'xl:col-span-2'}>
             <RecordTable
               caption={t('pages.otherExpenses')}
               rows={filterRows(data.expenses, { batchId })}
               onEdit={(r) => editor.edit('expenses', r)}
-              onDelete={(r) => editor.remove('expenses', r)}
+              onDelete={access.canDelete ? (r) => editor.remove('expenses', r) : undefined}
+              canEdit={(r) => access.canEdit('expenses', r)}
               columns={[
                 ...base,
                 { key: 'category', label: t('fields.category'), render: (r) => t(`categories.${r.category}`) },
@@ -91,7 +98,8 @@ export default function ExpensesSales() {
             caption={t('pages.salesHistory')}
             rows={filterRows(data.sales, { batchId })}
             onEdit={(r) => editor.edit('sales', r)}
-            onDelete={(r) => editor.remove('sales', r)}
+            onDelete={access.canDelete ? (r) => editor.remove('sales', r) : undefined}
+            canEdit={(r) => access.canEdit('sales', r)}
             columns={[
               ...base,
               { key: 'quantity', label: t('fields.quantitySold'), align: 'right', render: (r) => formatNumber(r.quantity) },

@@ -1,13 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth'
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../services/firebase'
 
 const AuthContext = createContext(null)
 
-// `role` is here so Manager and Worker roles can be added later.
+// 'owner' or 'worker'. The role is set by the server on the account itself.
 const DEMO_USER = { uid: 'demo', name: 'Farm Owner', role: 'owner' }
-const toUser = (account) =>
-  account && { uid: account.uid, email: account.email, name: account.displayName || account.email, role: 'owner' }
+
+async function toUser(account) {
+  if (!account) return account
+  const { claims } = await account.getIdTokenResult()
+  return { uid: account.uid, email: account.email, name: account.displayName || account.email, role: claims.role === 'worker' ? 'worker' : 'owner' }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(isFirebaseConfigured ? null : DEMO_USER)
@@ -15,8 +19,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined
-    return onAuthStateChanged(auth, (account) => {
-      setUser(toUser(account))
+    return onAuthStateChanged(auth, async (account) => {
+      setUser(await toUser(account))
       setReady(true)
     })
   }, [])
@@ -28,14 +32,9 @@ export function AuthProvider({ children }) {
       isDemo: !isFirebaseConfigured,
       enterDemo: () => setUser(DEMO_USER),
       login: (email, password) => signInWithEmailAndPassword(auth, email, password),
-      register: async (name, email, password) => {
-        const { user: account } = await createUserWithEmailAndPassword(auth, email, password)
-        await updateProfile(account, { displayName: name })
-        setUser(toUser(account))
-      },
       rename: async (name) => {
         await updateProfile(auth.currentUser, { displayName: name })
-        setUser(toUser(auth.currentUser))
+        setUser(await toUser(auth.currentUser))
       },
       sendPasswordEmail: () => sendPasswordResetEmail(auth, auth.currentUser.email),
       logout: () => (isFirebaseConfigured ? signOut(auth) : setUser(null)),

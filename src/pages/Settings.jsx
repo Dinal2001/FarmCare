@@ -8,6 +8,7 @@ import Input from '../components/common/Input'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
 import ThemeToggle from '../components/layout/ThemeToggle'
 import PageHeader from '../components/layout/PageHeader'
+import Workers from '../components/settings/Workers'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
 import { useToast } from '../context/ToastContext'
@@ -150,7 +151,7 @@ function Account() {
 
 export default function Settings() {
   const { t } = useTranslation()
-  const { isDemo } = useAuth()
+  const { isDemo, user } = useAuth()
   const { reset } = useFarmData()
   const showToast = useToast()
   const [confirming, setConfirming] = useState(false)
@@ -175,6 +176,7 @@ export default function Settings() {
           <>
             <Account />
             <ChangePassword />
+            {user.role === 'owner' && <Workers />}
           </>
         )}
       </div>
