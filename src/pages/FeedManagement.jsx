@@ -23,7 +23,7 @@ export default function FeedManagement() {
   const code = (id) => data.batches.find((b) => b.id === id)?.code
 
   const activeIds = data.batches.filter((b) => b.status === 'active').map((b) => b.id)
-  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds)
+  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds, data.farmType)
   const bought = data.feedPurchases.reduce((s, r) => s + r.kg, 0)
   const used = data.dailyRecords.reduce((s, r) => s + r.feedKg, 0)
   const spent = data.feedPurchases.reduce((s, r) => s + r.cost, 0)
@@ -42,7 +42,7 @@ export default function FeedManagement() {
         </div>
       </PageHeader>
       <LowStockAlert outlook={outlook} onBuyFeed={() => editor.add('feedPurchases')} />
-      <FeedStockByType outlook={outlook} />
+      <FeedStockByType outlook={outlook} farmType={data.farmType} />
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard icon={Wheat} tone={outlook.isLow ? 'warning' : 'default'} label={t('stats.feedStock')} value={`${formatNumber(outlook.stock, 1)} kg`} detail={t('stats.boughtMinusUsed')} />
         <StatCard icon={ShoppingBag} label={t('stats.feedBought')} value={`${formatNumber(bought, 1)} kg`} detail={access.isWorker ? t('stats.allBatches') : formatMoney(spent)} />

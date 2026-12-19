@@ -23,11 +23,13 @@ export function buildReport(data, { batchId = '', from = '', to = '' } = {}) {
         name: batch.name,
         received: batch.initialQty,
         deaths: sum(within('dailyRecords'), 'deaths'),
-        // Alive on the last day of the range.
+        eggs: sum(within('dailyRecords'), 'eggs'),
+        brokenEggs: sum(within('dailyRecords'), 'brokenEggs'),
+        // Alive on the last day of the range. Layer sales are eggs, not hens.
         live:
           batch.initialQty -
           sum(mine('dailyRecords').filter((r) => upToEnd(r.date)), 'deaths') -
-          sum(mine('sales').filter((r) => upToEnd(r.date)), 'quantity'),
+          (data.farmType === 'layer' ? 0 : sum(mine('sales').filter((r) => upToEnd(r.date)), 'quantity')),
         feedKg: sum(within('dailyRecords'), 'feedKg'),
         chicks,
         feedCost,
@@ -38,6 +40,6 @@ export function buildReport(data, { batchId = '', from = '', to = '' } = {}) {
       }
     })
 
-  const keys = ['received', 'deaths', 'live', 'feedKg', 'chicks', 'feedCost', 'medicine', 'electricity', 'water', 'transport', 'other', 'expenses', 'sales', 'profit']
+  const keys = ['received', 'deaths', 'live', 'eggs', 'brokenEggs', 'feedKg', 'chicks', 'feedCost', 'medicine', 'electricity', 'water', 'transport', 'other', 'expenses', 'sales', 'profit']
   return { rows, totals: Object.fromEntries(keys.map((k) => [k, sum(rows, k)])) }
 }

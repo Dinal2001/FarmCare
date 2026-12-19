@@ -24,6 +24,8 @@ i18n
       caches: ['localStorage'],
     },
     interpolation: { escapeValue: false },
+    // Farm-type wording is added to the bundle after load, so screens must redraw when it is.
+    react: { bindI18nStore: 'added' },
   })
 
 export default i18n

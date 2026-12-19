@@ -40,7 +40,7 @@ export default function Batches() {
   const [changing, setChanging] = useState(null)
 
   const list = data.batches.filter((b) => b.status === tab).reverse()
-  const live = (b) => liveChickens(b, data.dailyRecords, data.sales)
+  const live = (b) => liveChickens(b, data.dailyRecords, data.sales, data.farmType)
 
   const changeStatus = async () => {
     const { batch } = changing
@@ -69,6 +69,7 @@ export default function Batches() {
       ['fields.ageDays', b.status === 'active' ? daysBetween(b.receivedDate, todayISO()) : '—'],
       ...summary(b),
       ['fields.deaths', formatNumber(totalDeaths(data.dailyRecords, b.id))],
+      ...(data.farmType === 'layer' ? [['fields.eggs', formatNumber(data.dailyRecords.filter((r) => r.batchId === b.id).reduce((s, r) => s + (r.eggs ?? 0), 0))]] : []),
       ['fields.quantitySold', formatNumber(totalSold(data.sales, b.id))],
       ['fields.feedKg', formatNumber(data.dailyRecords.filter((r) => r.batchId === b.id).reduce((s, r) => s + r.feedKg, 0), 1)],
       ['fields.purchaseCost', formatMoney(b.purchaseCost)],

@@ -8,9 +8,12 @@ import Input from '../components/common/Input'
 import LanguageSwitcher from '../components/layout/LanguageSwitcher'
 import ThemeToggle from '../components/layout/ThemeToggle'
 import PageHeader from '../components/layout/PageHeader'
+import Farms from '../components/settings/Farms'
+import FarmTypePicker from '../components/settings/FarmTypePicker'
 import Workers from '../components/settings/Workers'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
+import { useFarms } from '../context/FarmsContext'
 import { useToast } from '../context/ToastContext'
 import i18n from '../i18n/i18n'
 import { auth } from '../services/firebase'
@@ -149,6 +152,34 @@ function Account() {
   )
 }
 
+function FarmType() {
+  const { t } = useTranslation()
+  const { data, chooseFarmType } = useFarmData()
+  const { refresh } = useFarms()
+  const showToast = useToast()
+  const [failed, setFailed] = useState(false)
+  const locked = data.batches.length > 0
+
+  const pick = async (type) => {
+    if (type === data.farmType) return
+    setFailed(false)
+    try {
+      await chooseFarmType(type)
+      refresh()
+      showToast('forms.saved')
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  return (
+    <Card title={t('settings.farmType')} subtitle={t(locked ? 'settings.farmTypeLocked' : 'settings.farmTypeNote')}>
+      <FarmTypePicker value={data.farmType} onPick={pick} disabled={locked} />
+      {failed && <p role="alert" className="mt-3 text-sm font-medium text-danger">{t('forms.saveFailed')}</p>}
+    </Card>
+  )
+}
+
 export default function Settings() {
   const { t } = useTranslation()
   const { isDemo, user } = useAuth()
@@ -176,6 +207,8 @@ export default function Settings() {
           <>
             <Account />
             <ChangePassword />
+            {user.role === 'owner' && <Farms />}
+            {user.role === 'owner' && <FarmType />}
             {user.role === 'owner' && <Workers />}
           </>
         )}

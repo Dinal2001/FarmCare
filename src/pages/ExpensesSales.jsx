@@ -21,6 +21,7 @@ export default function ExpensesSales() {
   const [batchId, setBatchId] = useState('')
   const [tab, setTab] = useState('expenses')
   const code = (id) => data.batches.find((b) => b.id === id)?.code
+  const layer = data.farmType === 'layer'
   const { totals } = buildReport(data, { batchId })
 
   const breakdown = [
@@ -103,8 +104,12 @@ export default function ExpensesSales() {
             columns={[
               ...base,
               { key: 'quantity', label: t('fields.quantitySold'), align: 'right', render: (r) => formatNumber(r.quantity) },
-              { key: 'avgWeightKg', label: t('fields.avgWeight'), align: 'right' },
-              { key: 'pricePerKg', label: t('fields.pricePerKg'), align: 'right', render: (r) => formatMoney(r.pricePerKg ?? r.total / (r.quantity * r.avgWeightKg)) },
+              ...(layer
+                ? [{ key: 'unitPrice', label: t('fields.pricePerEgg'), align: 'right', render: (r) => formatMoney(r.unitPrice ?? r.total / r.quantity) }]
+                : [
+                    { key: 'avgWeightKg', label: t('fields.avgWeight'), align: 'right' },
+                    { key: 'pricePerKg', label: t('fields.pricePerKg'), align: 'right', render: (r) => formatMoney(r.pricePerKg ?? r.total / (r.quantity * r.avgWeightKg)) },
+                  ]),
               { key: 'total', label: t('fields.totalAmount'), align: 'right', render: (r) => formatMoney(r.total) },
             ]}
           />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bird, Coins, Skull, TrendingUp, Utensils, Wallet, Users, Layers } from 'lucide-react'
+import { Bird, Coins, Egg, Skull, TrendingUp, Utensils, Wallet, Users, Layers } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTranslation } from 'react-i18next'
 import Card from '../components/common/Card'
@@ -18,6 +18,7 @@ export default function Reports() {
   const { data } = useFarmData()
   const [filter, setFilter] = useState({ batchId: '', from: '', to: '' })
   const set = (key) => (value) => setFilter((f) => ({ ...f, [key]: value }))
+  const layer = data.farmType === 'layer'
   const { rows, totals } = buildReport(data, filter)
 
   const categories = [
@@ -39,7 +40,11 @@ export default function Reports() {
         </div>
       </Card>
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Layers} label={t('stats.batches')} value={formatNumber(rows.length)} detail={t('common.filtered')} />
+        {layer ? (
+          <StatCard icon={Egg} label={t('stats.eggsCollected')} value={formatNumber(totals.eggs)} detail={t('common.filtered')} />
+        ) : (
+          <StatCard icon={Layers} label={t('stats.batches')} value={formatNumber(rows.length)} detail={t('common.filtered')} />
+        )}
         <StatCard icon={Users} label={t('stats.received')} value={formatNumber(totals.received)} detail={t('common.filtered')} />
         <StatCard icon={Skull} tone="danger" label={t('stats.totalDeaths')} value={formatNumber(totals.deaths)} detail={t('common.filtered')} />
         <StatCard icon={Bird} label={t('fields.liveChickens')} value={formatNumber(totals.live)} detail={t('stats.atEndDate')} />
@@ -70,6 +75,7 @@ export default function Reports() {
             count('received', t('stats.received')),
             count('deaths', t('fields.deaths')),
             count('live', t('fields.liveChickens')),
+            ...(layer ? [count('eggs', t('fields.eggs')), count('brokenEggs', t('fields.brokenEggs'))] : []),
             count('feedKg', t('fields.feedKg')),
             money('expenses', t('fields.expenses')),
             money('sales', t('fields.income')),

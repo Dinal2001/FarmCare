@@ -94,6 +94,7 @@ export function createSampleData(today = todayISO()) {
   const saleTotal = Math.round(previousLive * 2.45 * 640)
 
   return {
+    farmType: 'broiler',
     batches: [previous, current],
     dailyRecords: [...previousRecords, ...currentRecords],
     feedPurchases: [

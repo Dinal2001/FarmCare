@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import { canDelete, canEdit, forWorker } from '../../shared/access.js'
 import { planChange, RECORD_TYPES } from '../../shared/changes.js'
+import { FARM_TYPES } from '../../shared/farmType.js'
 import { pickFields } from './records.js'
 
 const dateIn = (timeZone) => () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
@@ -29,7 +30,14 @@ export function createApp({ store, accounts, verifyToken, corsOrigin = 'http://l
     }
     const worker = claims.role === 'worker'
     req.user = { uid: claims.uid, role: worker ? 'worker' : 'owner' }
+    // An owner may have several farms and says which one with a header. Workers have one farm.
+    const wanted = req.headers['x-farm-id']
     req.farmId = worker ? claims.farmId : claims.uid
+    if (!worker && typeof wanted === 'string' && wanted !== claims.uid) {
+      if (!(await store.ownsFarm(claims.uid, wanted))) return res.status(403).json({ message: 'No access to this farm' })
+      req.farmId = wanted
+    }
+    req.ownerId = claims.uid
     // Checked every time, so a removed worker loses access at once.
     if (worker && !(await store.isMember(req.farmId, req.user.uid))) return res.status(403).json({ message: 'No access to this farm' })
     next()
@@ -41,6 +49,29 @@ export function createApp({ store, accounts, verifyToken, corsOrigin = 'http://l
   })
 
   const ownerOnly = (req, res, next) => (req.user.role === 'owner' ? next() : res.status(403).json({ message: 'Owner only' }))
+
+  const MAX_EXTRA_FARMS = 5
+
+  app.get('/api/farms', ownerOnly, async (req, res) => res.json(await store.listFarms(req.ownerId)))
+
+  app.post('/api/farms', ownerOnly, async (req, res) => {
+    const farmType = req.body?.farmType
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 60) : ''
+    if (!FARM_TYPES.includes(farmType)) return res.status(400).json({ errors: { form: ['errors.required'] } })
+    const farms = await store.listFarms(req.ownerId)
+    if (farms.length > MAX_EXTRA_FARMS) return res.status(400).json({ errors: { form: ['errors.tooManyFarms'] } })
+    const id = await store.createFarm(req.ownerId, { name: name || null, farmType })
+    res.status(201).json({ id, name: name || null, farmType })
+  })
+
+  // The type can be chosen, or changed, only while the farm has no batches.
+  app.put('/api/farm/type', ownerOnly, async (req, res) => {
+    const farmType = req.body?.farmType
+    if (!FARM_TYPES.includes(farmType)) return res.status(400).json({ errors: { form: ['errors.required'] } })
+    if ((await store.read(req.farmId)).batches.length) return res.status(400).json({ errors: { form: ['errors.typeLocked'] } })
+    await store.setFarmType(req.farmId, farmType)
+    res.json({ farmType })
+  })
 
   app.get('/api/workers', ownerOnly, async (req, res) => res.json(await store.listMembers(req.farmId)))
 
@@ -82,6 +113,7 @@ export function createApp({ store, accounts, verifyToken, corsOrigin = 'http://l
     if (remove && !canDelete(req.user)) return res.status(403).json({ message: 'Owner only' })
 
     const result = await store.change(req.farmId, collection, id, (data) => {
+      if (data.farmType === null) return { errors: { form: ['errors.chooseFarmType'] } }
       const existing = data[collection].find((r) => r.id === id)
       if (existing && !canEdit(req.user, collection, existing)) return { forbidden: true }
       const planned = planChange(data, collection, { id, values, remove }, today())

@@ -43,6 +43,18 @@ npm run dev               # starts the API (port 4000) and the website (http://l
 Create the owner account in the Firebase console (**Authentication → Users →
 Add user**), sign in on the website, then press **Add batch**.
 
+## Farm types
+
+The first time the owner signs in, FarmCare asks whether this is a **Broiler farm**
+or an **Egg farm**. An egg farm uses "flocks" instead of "batches", records eggs
+collected and broken each day, tracks egg stock, and sells eggs by count. The type
+can be changed in **Settings** only until the first batch or flock is added.
+Farms that already have batches are treated as broiler farms.
+
+One owner account can run more than one farm, for example a broiler farm and an
+egg farm. Add the second one under **Settings → Your farms**, then switch between
+them from the top bar. Each farm has its own records, stock and workers.
+
 ## Owner and workers
 
 - The owner adds and removes workers under **Settings → Workers**.

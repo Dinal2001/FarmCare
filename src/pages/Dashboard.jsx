@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Bird, Plus, Skull, Wallet, Wheat } from 'lucide-react'
+import { Bird, Egg, Plus, Skull, Wallet, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Button from '../components/common/Button'
 import Card from '../components/common/Card'
 import EmptyState from '../components/common/EmptyState'
 import BatchInfo from '../components/dashboard/BatchInfo'
 import ChickenGrowthChart from '../components/dashboard/ChickenGrowthChart'
+import EggChart from '../components/dashboard/EggChart'
 import ExpenseChart from '../components/dashboard/ExpenseChart'
 import FeedChart from '../components/dashboard/FeedChart'
 import FeedLevel from '../components/dashboard/FeedLevel'
@@ -20,16 +21,18 @@ import { Tabs } from '../components/records/Toolbar'
 import { useAuth } from '../context/AuthContext'
 import { useFarmData } from '../context/FarmDataContext'
 import useAccess from '../hooks/useAccess'
-import { batchFinance, feedOutlook, liveChickens, totalDeaths } from '../../shared/calculations'
+import { batchFinance, eggStock, feedOutlook, liveChickens, totalDeaths } from '../../shared/calculations'
 import { addDays, formatMoney, formatNumber, todayISO } from '../utils/format'
 
-const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0)
+const sum = (rows, key) => rows.reduce((total, r) => total + (r[key] ?? 0), 0)
+const CARD_COLUMNS = { 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4', 5: 'xl:grid-cols-5' }
 
 export default function Dashboard() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { data } = useFarmData()
   const { isWorker } = useAccess()
+  const layer = data.farmType === 'layer'
   const [openForm, setOpenForm] = useState(null)
   const [selected, setSelected] = useState('')
   const [list, setList] = useState('records')
@@ -45,12 +48,12 @@ export default function Dashboard() {
   const current = chosen ?? active.at(-1)
   const total = (fn) => shown.reduce((acc, batch) => acc + fn(batch), 0)
 
-  const live = total((b) => liveChickens(b, data.dailyRecords, data.sales))
+  const live = total((b) => liveChickens(b, data.dailyRecords, data.sales, data.farmType))
   const received = total((b) => b.initialQty)
   const deaths = total((b) => totalDeaths(data.dailyRecords, b.id))
   const expenses = total((b) => batchFinance(b, data).totalExpenses)
   // The feed store is shared by the whole farm.
-  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds)
+  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds, data.farmType)
 
   const mine = data.dailyRecords.filter((r) => shownIds.includes(r.batchId))
   const week = mine.filter((r) => r.date >= weekStart)
@@ -90,7 +93,7 @@ export default function Dashboard() {
       )}
       <LowStockAlert outlook={outlook} onBuyFeed={() => setOpenForm('feedPurchases')} />
 
-      <div className={`grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 ${isWorker ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
+      <div className={`grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 ${CARD_COLUMNS[3 + (isWorker ? 0 : 1) + (layer ? 1 : 0)]}`}>
         <StatCard
           icon={Bird}
           label={t('stats.totalChickens')}
@@ -124,6 +127,20 @@ export default function Dashboard() {
             </>
           }
         />
+        {layer && (
+          <StatCard
+            icon={Egg}
+            label={t('stats.eggStock')}
+            value={eggStock(data.dailyRecords, data.sales)}
+            format={formatNumber}
+            detail={
+              <>
+                <span className="block">{t('stats.eggsWeek', { count: formatNumber(sum(week, 'eggs')) })}</span>
+                <span className="block">{todays.length ? t('stats.eggsToday', { count: formatNumber(sum(todays, 'eggs')) }) : t('stats.noRecordToday')}</span>
+              </>
+            }
+          />
+        )}
         {!isWorker && (
           <StatCard
             icon={Wallet}
@@ -138,10 +155,10 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         <FeedChart batch={current} records={data.dailyRecords} className="xl:col-span-2" />
-        <FeedLevel outlook={outlook} bought={sum(data.feedPurchases, 'kg')} />
+        <FeedLevel outlook={outlook} bought={sum(data.feedPurchases, 'kg')} farmType={data.farmType} />
       </div>
       <div className={`grid gap-4 sm:gap-6 ${isWorker ? '' : 'xl:grid-cols-2'}`}>
-        <ChickenGrowthChart batch={current} records={data.dailyRecords} />
+        {layer ? <EggChart batch={current} records={data.dailyRecords} /> : <ChickenGrowthChart batch={current} records={data.dailyRecords} />}
         {!isWorker && <ExpenseChart data={data} />}
       </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FEED_TYPES } from '../../../shared/calculations'
+import { feedTypesFor } from '../../../shared/calculations'
 import { formatNumber } from '../../utils/format'
 import Card from '../common/Card'
 
@@ -8,8 +8,9 @@ const R = 52
 const LENGTH = 2 * Math.PI * R
 
 /** How much of the feed bought is still in the store. */
-export default function FeedLevel({ outlook, bought }) {
+export default function FeedLevel({ outlook, bought, farmType }) {
   const { t } = useTranslation()
+  const types = feedTypesFor(farmType)
   const share = bought > 0 ? Math.min(Math.max(outlook.stock / bought, 0), 1) : 0
   // Start empty so the ring draws itself in.
   const [drawn, setDrawn] = useState(0)
@@ -17,7 +18,7 @@ export default function FeedLevel({ outlook, bought }) {
     const frame = requestAnimationFrame(() => setDrawn(share))
     return () => cancelAnimationFrame(frame)
   }, [share])
-  const most = Math.max(...FEED_TYPES.map((type) => outlook.byType[type]), 1)
+  const most = Math.max(...types.map((type) => outlook.byType[type]), 1)
 
   return (
     <Card title={t('charts.feedLevel')} subtitle={t('charts.feedLevelNote')}>
@@ -39,7 +40,7 @@ export default function FeedLevel({ outlook, bought }) {
       </div>
 
       <ul className="mt-4 space-y-2.5">
-        {FEED_TYPES.map((type) => (
+        {types.map((type) => (
           <li key={type}>
             <div className="flex justify-between gap-2 text-xs">
               <span className="font-medium">{t(`feedTypes.${type}`)}</span>

@@ -1,5 +1,5 @@
 // What each form shows. The rules themselves are in shared/changes.js.
-import { FEED_TYPES } from '../../../shared/calculations'
+import { feedTypesFor } from '../../../shared/calculations'
 import { HEALTH_TYPES } from '../../../shared/validation'
 
 const CATEGORIES = ['medicine', 'electricity', 'water', 'transport', 'other']
@@ -9,7 +9,9 @@ const text = (name, labelKey, extra = {}) => ({ name, labelKey, type: 'text', ma
 const select = (name, labelKey, options, optionPrefix) => ({ name, labelKey, type: 'select', options, optionPrefix, initial: options[0] })
 
 // Starts empty so the type is always chosen on purpose.
-const feedType = select('feedType', 'fields.feedType', ['', ...FEED_TYPES], 'feedTypes')
+const feedTypeFor = (farmType) => select('feedType', 'fields.feedType', ['', ...feedTypesFor(farmType)], 'feedTypes')
+const feedType = feedTypeFor('broiler')
+const layerFeedType = feedTypeFor('layer')
 
 export const FORMS = {
   batches: {
@@ -70,3 +72,26 @@ export const FORMS = {
     ],
   },
 }
+
+// An egg farm records eggs instead of bird weights, and sells eggs by count.
+const LAYER_FORMS = {
+  feedPurchases: {
+    fields: [layerFeedType, number('kg', 'fields.quantityKg'), number('cost', 'fields.totalCost'), text('supplier', 'fields.supplierOptional', { maxLength: 60 })],
+  },
+  dailyRecords: {
+    fields: [
+      layerFeedType,
+      number('feedKg', 'fields.feedKg'),
+      whole('eggs', 'fields.eggs'),
+      whole('brokenEggs', 'fields.brokenEggs', { initial: '0' }),
+      whole('deaths', 'fields.deaths', { initial: '0' }),
+      text('notes', 'fields.notes'),
+    ],
+  },
+  sales: {
+    hintKey: 'forms.saleHint',
+    fields: [whole('quantity', 'fields.quantitySold'), number('unitPrice', 'fields.pricePerEgg'), number('total', 'fields.totalAmountRs')],
+  },
+}
+
+export const getForm = (collection, farmType) => (farmType === 'layer' && LAYER_FORMS[collection] ? { ...FORMS[collection], ...LAYER_FORMS[collection] } : FORMS[collection])

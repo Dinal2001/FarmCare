@@ -26,6 +26,6 @@ export function forWorker(data, uid) {
     feedPurchases: hide(data.feedPurchases, ['cost']),
     expenses: data.expenses.filter((r) => r.createdBy === uid),
     // Sales stay in the list because live chicken counts need the quantities.
-    sales: hide(data.sales, ['pricePerKg', 'total']),
+    sales: hide(data.sales, ['pricePerKg', 'unitPrice', 'total']),
   }
 }

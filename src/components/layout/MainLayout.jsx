@@ -5,13 +5,14 @@ import { useFarmData } from '../../context/FarmDataContext'
 import Button from '../common/Button'
 import Card from '../common/Card'
 import Loading from '../common/Loading'
+import FarmTypeSetup from '../settings/FarmTypeSetup'
 import MobileMenu from './MobileMenu'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 
 export default function MainLayout() {
   const { t } = useTranslation()
-  const { isSampleData, status, reload } = useFarmData()
+  const { data, isSampleData, status, reload } = useFarmData()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = useCallback(() => setMenuOpen(false), [])
@@ -36,7 +37,8 @@ export default function MainLayout() {
             <Button onClick={reload}>{t('common.retry')}</Button>
           </Card>
         )}
-        {status === 'ready' && (
+        {status === 'ready' && !data.farmType && <FarmTypeSetup />}
+        {status === 'ready' && data.farmType && (
           <div key={pathname} className="animate-page">
             <Outlet />
           </div>

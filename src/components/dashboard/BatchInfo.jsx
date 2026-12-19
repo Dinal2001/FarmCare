@@ -13,7 +13,7 @@ export default function BatchInfo({ batch, data }) {
   const items = [
     ['fields.ageDays', daysBetween(batch.receivedDate, todayISO()), Clock],
     ['fields.receivedDate', batch.receivedDate, CalendarDays],
-    ['fields.liveChickens', `${formatNumber(liveChickens(batch, data.dailyRecords, data.sales))} / ${formatNumber(batch.initialQty)}`, Bird],
+    ['fields.liveChickens', `${formatNumber(liveChickens(batch, data.dailyRecords, data.sales, data.farmType))} / ${formatNumber(batch.initialQty)}`, Bird],
     ['fields.mortalityRate', `${mortalityRate(batch, data.dailyRecords).toFixed(2)}%`, HeartPulse],
     ...(isWorker ? [] : [[finance.profit < 0 ? 'fields.netSoFar' : 'fields.profit', formatMoney(finance.profit), TrendingUp]]),
   ]

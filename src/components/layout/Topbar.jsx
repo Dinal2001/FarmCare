@@ -8,6 +8,7 @@ import { upcomingReminders } from '../../utils/reminders'
 import { feedOutlook } from '../../../shared/calculations'
 import { formatNumber } from '../../utils/format'
 import ConfirmDialog from '../common/ConfirmDialog'
+import FarmSwitcher from './FarmSwitcher'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeToggle from './ThemeToggle'
 import { NAV_ITEMS } from './navItems'
@@ -25,7 +26,7 @@ export default function Topbar({ onOpenMenu }) {
   const actionsRef = useRef(null)
 
   const activeIds = data.batches.filter((b) => b.status === 'active').map((b) => b.id)
-  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds)
+  const outlook = feedOutlook(data.feedPurchases, data.dailyRecords, activeIds, data.farmType)
   const reminders = upcomingReminders(data)
   const page = NAV_ITEMS.find((i) => i.path === pathname)
   const title = t(page?.labelKey ?? 'common.notFound')
@@ -56,6 +57,7 @@ export default function Topbar({ onOpenMenu }) {
         </span>
       )}
       <h1 className="line-clamp-2 min-w-0 flex-1 text-sm leading-tight font-semibold sm:text-xl">{title}</h1>
+      <FarmSwitcher className="hidden sm:flex" />
       <LanguageSwitcher />
       {/* On phones this lives in the profile menu, to leave room for the title. */}
       <ThemeToggle className="hidden sm:inline-flex" />
@@ -90,6 +92,7 @@ export default function Topbar({ onOpenMenu }) {
           <div className={panel}>
             <p className="text-sm font-semibold">{user.name}</p>
             <p className="mb-2 text-xs text-muted">{t(`roles.${user.role}`)}</p>
+            <FarmSwitcher className="mb-2 flex sm:hidden" />
             <ThemeToggle withLabel className="mb-1 flex w-full sm:hidden" />
             <button
               type="button"

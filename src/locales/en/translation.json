@@ -120,7 +120,11 @@
     "atEndDate": "On the last day of the range",
     "inUseNow": "In use now",
     "thisWeek": "Last 7 days: {{value}}",
-    "usedThisWeek": "Used in 7 days: {{kg}} kg"
+    "usedThisWeek": "Used in 7 days: {{kg}} kg",
+    "eggStock": "Egg Stock",
+    "eggsWeek": "Collected in 7 days: {{count}}",
+    "eggsToday": "Collected today: {{count}}",
+    "eggsCollected": "Eggs collected"
   },
   "fields": {
     "date": "Date",
@@ -161,7 +165,10 @@
     "healthTitle": "Vaccine, medicine or problem",
     "nextDate": "Next date (optional)",
     "nextDateShort": "Next date",
-    "feedType": "Feed type"
+    "feedType": "Feed type",
+    "eggs": "Eggs collected",
+    "brokenEggs": "Broken eggs",
+    "pricePerEgg": "Price per egg (Rs.)"
   },
   "charts": {
     "growth": "Chicken growth",
@@ -178,7 +185,9 @@
     "feedPeriod": "Last {{days}} recorded days (kg)",
     "feedLevel": "Feed level",
     "feedLevelNote": "Share of all feed bought",
-    "remaining": "remaining"
+    "remaining": "remaining",
+    "eggs": "Egg production",
+    "eggsSubtitle": "Eggs collected, last {{days}} recorded days"
   },
   "alerts": {
     "lowStockTitle": "Low feed stock",
@@ -252,7 +261,13 @@
     "stockNegative": "This would use more feed than had been bought by that date.",
     "liveNegative": "Deaths and sales would be more than the chickens received.",
     "recordsBeforeBatch": "Some records are dated before the batch arrived.",
-    "nextBeforeDate": "The next date cannot be before the record date"
+    "nextBeforeDate": "The next date cannot be before the record date",
+    "notEnoughEggs": "Not enough eggs in stock on {{date}}. Available: {{count}}",
+    "brokenMoreThanEggs": "Broken eggs cannot be more than the eggs collected",
+    "eggsNegative": "This would leave more eggs sold than were collected by that date.",
+    "chooseFarmType": "Choose the farm type first",
+    "typeLocked": "The farm type cannot be changed after a batch or flock has been added.",
+    "tooManyFarms": "You can add up to 5 more farms."
   },
   "healthTypes": {
     "vaccination": "Vaccination",
@@ -293,12 +308,17 @@
     "demoTitle": "Demo data",
     "reset": "Reset sample data",
     "resetConfirm": "Remove your changes and restore the sample data?",
-    "resetDone": "Sample data restored"
+    "resetDone": "Sample data restored",
+    "farmType": "Farm type",
+    "farmTypeNote": "You can change this until the first batch or flock is added.",
+    "farmTypeLocked": "A batch or flock has been added, so this cannot be changed."
   },
   "feedTypes": {
     "starter": "Starter Feed",
     "grower": "Grower Feed",
-    "finisher": "Finisher Feed"
+    "finisher": "Finisher Feed",
+    "developer": "Developer Feed",
+    "layer": "Layer Feed"
   },
   "theme": {
     "title": "Appearance",
@@ -317,5 +337,167 @@
     "loadFailed": "Could not load the workers. Check that the server is running.",
     "moneyNote": "Add expenses and sales. You see the amounts you entered yourself.",
     "name": "Worker's name"
+  },
+  "farmTerms": {
+    "broiler": {
+      "nav": {
+        "batches": "Batch Management"
+      },
+      "common": {
+        "allBatches": "All batches",
+        "needBatch": "Add a batch first"
+      },
+      "batch": {
+        "current": "Current batch",
+        "none": "There is no active batch",
+        "activeTab": "Active batches",
+        "historyTab": "Batch history",
+        "noHistory": "No completed batches yet",
+        "details": "Batch details",
+        "completeConfirm": "Mark {{code}} as completed? {{live}} chickens are still recorded as alive."
+      },
+      "stats": {
+        "totalChickens": "Total Chickens",
+        "received": "Chickens received",
+        "batches": "Batches"
+      },
+      "fields": {
+        "batch": "Batch",
+        "batchId": "Batch ID",
+        "batchName": "Batch name",
+        "liveChickens": "Live chickens",
+        "initialQty": "Number of chickens received",
+        "quantitySold": "Chickens sold"
+      },
+      "actions": {
+        "addSale": "Add chicken sale",
+        "addBatch": "Add batch",
+        "editBatch": "Edit batch"
+      },
+      "activity": {
+        "sale": "Chickens sold: {{count}}"
+      },
+      "categories": {
+        "chicks": "Chick purchase"
+      },
+      "forms": {
+        "saleHint": "Fill in the price per kg, or the total amount."
+      },
+      "errors": {
+        "beforeBatch": "The batch arrived on {{date}}. Choose that day or later.",
+        "duplicateRecord": "This batch already has a record for this date",
+        "moreThanLive": "Only {{count}} live chickens are in this batch",
+        "duplicateCode": "This batch ID is already used",
+        "batchCompleted": "This batch is completed. Reopen it to add records.",
+        "batchHasRecords": "This batch has records, so it cannot be deleted. Mark it completed instead.",
+        "liveNegative": "Deaths and sales would be more than the chickens received.",
+        "recordsBeforeBatch": "Some records are dated before the batch arrived."
+      },
+      "pages": {
+        "batchesTitle": "Your batches",
+        "batchesSubtitle": "Add, update and complete broiler batches",
+        "dailySubtitle": "Feed, deaths and weight for each day",
+        "reportsSubtitle": "Choose a batch or a date range",
+        "batchSummary": "Batch summary",
+        "byCategoryNote": "Includes chick and feed costs"
+      },
+      "feedTypes": {
+        "starter": "Starter Feed",
+        "grower": "Grower Feed",
+        "finisher": "Finisher Feed"
+      }
+    },
+    "layer": {
+      "nav": {
+        "batches": "Flock Management"
+      },
+      "common": {
+        "allBatches": "All flocks",
+        "needBatch": "Add a flock first"
+      },
+      "batch": {
+        "current": "Current flock",
+        "none": "There is no active flock",
+        "activeTab": "Active flocks",
+        "historyTab": "Flock history",
+        "noHistory": "No completed flocks yet",
+        "details": "Flock details",
+        "completeConfirm": "Mark {{code}} as completed? {{live}} hens are still recorded as alive."
+      },
+      "stats": {
+        "totalChickens": "Total Hens",
+        "received": "Hens received",
+        "batches": "Flocks"
+      },
+      "fields": {
+        "batch": "Flock",
+        "batchId": "Flock ID",
+        "batchName": "Flock name",
+        "liveChickens": "Live hens",
+        "initialQty": "Number of hens received",
+        "quantitySold": "Eggs sold"
+      },
+      "actions": {
+        "addSale": "Add egg sale",
+        "addBatch": "Add flock",
+        "editBatch": "Edit flock"
+      },
+      "activity": {
+        "sale": "Eggs sold: {{count}}"
+      },
+      "categories": {
+        "chicks": "Hen purchase"
+      },
+      "forms": {
+        "saleHint": "Fill in the price per egg, or the total amount."
+      },
+      "errors": {
+        "beforeBatch": "The flock arrived on {{date}}. Choose that day or later.",
+        "duplicateRecord": "This flock already has a record for this date",
+        "moreThanLive": "Only {{count}} live hens are in this flock",
+        "duplicateCode": "This flock ID is already used",
+        "batchCompleted": "This flock is completed. Reopen it to add records.",
+        "batchHasRecords": "This flock has records, so it cannot be deleted. Mark it completed instead.",
+        "liveNegative": "Deaths would be more than the hens received.",
+        "recordsBeforeBatch": "Some records are dated before the flock arrived."
+      },
+      "pages": {
+        "batchesTitle": "Your flocks",
+        "batchesSubtitle": "Add, update and complete laying flocks",
+        "dailySubtitle": "Eggs, feed and deaths for each day",
+        "reportsSubtitle": "Choose a flock or a date range",
+        "batchSummary": "Flock summary",
+        "byCategoryNote": "Includes hen and feed costs"
+      },
+      "feedTypes": {
+        "starter": "Chick Starter Feed",
+        "grower": "Grower Feed",
+        "developer": "Developer Feed",
+        "layer": "Layer Feed"
+      }
+    }
+  },
+  "setup": {
+    "title": "What kind of farm is this?",
+    "subtitle": "This sets the pages and fields you see. You can change it only before you add the first batch.",
+    "broiler": "Broiler farm",
+    "broilerNote": "Meat chickens raised in batches",
+    "layer": "Egg farm",
+    "layerNote": "Laying hens, with eggs collected every day",
+    "continue": "Continue",
+    "waiting": "The farm owner has not finished setting up the farm yet."
+  },
+  "farms": {
+    "title": "Your farms",
+    "note": "Run a broiler farm and an egg farm from one account. Switch between them from the top bar.",
+    "main": "My farm",
+    "notChosen": "Type not chosen yet",
+    "current": "Open now",
+    "open": "Open",
+    "name": "Farm name (optional)",
+    "add": "Add farm",
+    "added": "Farm added",
+    "switch": "Switch farm",
+    "addAnother": "+ Add another farm"
   }
 }

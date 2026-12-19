@@ -1,6 +1,6 @@
 // Each validator returns { field: [translationKey, params] }. Keys (not text)
 // are returned so messages follow the language switcher.
-import { FEED_TYPES, feedAvailableFor, liveChickens } from './calculations.js'
+import { eggsAvailableOn, feedAvailableFor, feedTypesFor, liveChickens } from './calculations.js'
 
 const isBlank = (v) => v === '' || v === null || v === undefined
 
@@ -33,16 +33,22 @@ export function validateDailyRecord(values, data, today) {
   const batch = checkBatchAndDate(errors, values, data, today)
   checkNumber(errors, values, 'feedKg')
   checkNumber(errors, values, 'deaths', { integer: true })
-  checkNumber(errors, values, 'avgWeightKg', { exclusive: true, optional: true, max: 10 })
+  if (data.farmType === 'layer') {
+    checkNumber(errors, values, 'eggs', { integer: true })
+    checkNumber(errors, values, 'brokenEggs', { integer: true })
+    if (!errors.eggs && !errors.brokenEggs && Number(values.brokenEggs) > Number(values.eggs)) errors.brokenEggs = ['errors.brokenMoreThanEggs']
+  } else {
+    checkNumber(errors, values, 'avgWeightKg', { exclusive: true, optional: true, max: 10 })
+  }
 
   if (batch && !errors.date && data.dailyRecords.some((r) => r.batchId === batch.id && r.date === values.date)) {
     errors.date = ['errors.duplicateRecord']
   }
   if (batch && !errors.deaths) {
-    const live = liveChickens(batch, data.dailyRecords, data.sales)
+    const live = liveChickens(batch, data.dailyRecords, data.sales, data.farmType)
     if (Number(values.deaths) > live) errors.deaths = ['errors.moreThanLive', { count: live }]
   }
-  const hasType = FEED_TYPES.includes(values.feedType)
+  const hasType = feedTypesFor(data.farmType).includes(values.feedType)
   if (!hasType && Number(values.feedKg) > 0) errors.feedType = ['errors.required']
   if (!errors.date && !errors.feedKg && hasType) {
     const available = feedAvailableFor(values.feedType, values.date, data.feedPurchases, data.dailyRecords)
@@ -56,7 +62,7 @@ export function validateDailyRecord(values, data, today) {
 export function validateFeedPurchase(values, data, today) {
   const errors = {}
   checkBatchAndDate(errors, values, data, today)
-  if (!FEED_TYPES.includes(values.feedType)) errors.feedType = ['errors.required']
+  if (!feedTypesFor(data.farmType).includes(values.feedType)) errors.feedType = ['errors.required']
   checkNumber(errors, values, 'kg', { exclusive: true })
   checkNumber(errors, values, 'cost', { exclusive: true })
   return errors
@@ -74,12 +80,19 @@ export function validateSale(values, data, today) {
   const errors = {}
   const batch = checkBatchAndDate(errors, values, data, today)
   checkNumber(errors, values, 'quantity', { exclusive: true, integer: true })
-  checkNumber(errors, values, 'avgWeightKg', { exclusive: true, max: 10 })
-  // Either the price per kg or the total amount is enough.
+  const layer = data.farmType === 'layer'
+  if (!layer) checkNumber(errors, values, 'avgWeightKg', { exclusive: true, max: 10 })
+  // Either the price (per kg, or per egg) or the total amount is enough.
+  const priceField = layer ? 'unitPrice' : 'pricePerKg'
   const hasTotal = !isBlank(values.total)
-  checkNumber(errors, values, 'pricePerKg', { exclusive: true, optional: hasTotal })
-  if (isBlank(values.pricePerKg) && hasTotal) checkNumber(errors, values, 'total', { exclusive: true })
-  if (batch && !errors.quantity) {
+  checkNumber(errors, values, priceField, { exclusive: true, optional: hasTotal })
+  if (isBlank(values[priceField]) && hasTotal) checkNumber(errors, values, 'total', { exclusive: true })
+  if (layer) {
+    if (!errors.quantity && !errors.date) {
+      const available = eggsAvailableOn(values.date, data.dailyRecords, data.sales)
+      if (Number(values.quantity) > available) errors.quantity = ['errors.notEnoughEggs', { count: Math.max(available, 0), date: values.date }]
+    }
+  } else if (batch && !errors.quantity) {
     const live = liveChickens(batch, data.dailyRecords, data.sales)
     if (Number(values.quantity) > live) errors.quantity = ['errors.moreThanLive', { count: live }]
   }

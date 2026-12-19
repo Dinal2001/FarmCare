@@ -8,14 +8,15 @@ import Button from '../common/Button'
 import Input from '../common/Input'
 import Modal from '../common/Modal'
 import Select from '../common/Select'
-import { FORMS } from './formConfig'
+import { getForm } from './formConfig'
 
 /** Adds a record to `collection`, or edits `record` when one is given. */
 export default function EntryForm({ collection, record, onClose }) {
   const { t } = useTranslation()
   const { data, addItem, updateItem, isSampleData } = useFarmData()
   const showToast = useToast()
-  const config = FORMS[collection]
+  const config = getForm(collection, data.farmType)
+  const layer = data.farmType === 'layer'
   const isBatch = collection === 'batches'
   const batchOptions = data.batches.filter((b) => b.status === 'active' || b.id === record?.batchId)
 
@@ -26,7 +27,7 @@ export default function EntryForm({ collection, record, onClose }) {
       base[field.name] = record ? String(record[field.name] ?? '') : fallback
     }
     // A sale saved with a price has a calculated total; do not ask for both.
-    if (collection === 'sales' && base.pricePerKg !== '') base.total = ''
+    if (collection === 'sales' && (base.pricePerKg ?? base.unitPrice ?? '') !== '') base.total = ''
     if (isBatch && record) base.status = record.status
     return base
   })
@@ -69,7 +70,9 @@ export default function EntryForm({ collection, record, onClose }) {
     feedHint = t('forms.availableOn', { kg: formatNumber(Math.max(available, 0), 1), date: values.date })
   }
 
-  const saleTotal = Math.round((Number(values.quantity) || 0) * (Number(values.avgWeightKg) || 0) * (Number(values.pricePerKg) || 0))
+  const saleTotal = layer
+    ? Math.round((Number(values.quantity) || 0) * (Number(values.unitPrice) || 0))
+    : Math.round((Number(values.quantity) || 0) * (Number(values.avgWeightKg) || 0) * (Number(values.pricePerKg) || 0))
   const formError = errors.form ? t(...errors.form) : saveFailed ? t('forms.saveFailed') : null
 
   return (

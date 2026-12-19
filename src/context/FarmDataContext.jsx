@@ -2,10 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { planChange } from '../../shared/changes'
 import { createSampleData } from '../data/mockData'
 import api from '../services/api'
+import { useAuth } from './AuthContext'
+import { useFarms } from './FarmsContext'
+import { applyFarmTerms } from '../utils/farmTerms'
 import { todayISO } from '../utils/format'
 
 const FarmDataContext = createContext(null)
-const EMPTY = { batches: [], dailyRecords: [], feedPurchases: [], expenses: [], sales: [], healthRecords: [] }
+const EMPTY = { farmType: null, batches: [], dailyRecords: [], feedPurchases: [], expenses: [], sales: [], healthRecords: [] }
 const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
 
 /** Demo mode applies the same rules as the server, to data held in memory. */
@@ -32,6 +35,8 @@ const withItem = (data, collection, id, item) => ({
 export function FarmDataProvider({ isDemo, children }) {
   const [data, setData] = useState(() => (isDemo ? createSampleData() : EMPTY))
   const [status, setStatus] = useState(isDemo ? 'ready' : 'loading')
+  const { user } = useAuth()
+  const { multi, selected, backToMain } = useFarms()
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -39,14 +44,18 @@ export function FarmDataProvider({ isDemo, children }) {
       const response = await api.get('/farm')
       setData({ ...EMPTY, ...response.data })
       setStatus('ready')
-    } catch {
-      setStatus('error')
+    } catch (error) {
+      // A farm that was removed (or is not ours) must not lock the owner out.
+      if (multi && error.response?.status === 403 && selected !== user.uid) backToMain()
+      else setStatus('error')
     }
-  }, [])
+  }, [multi, selected, user.uid, backToMain])
 
   useEffect(() => {
     if (!isDemo) load()
   }, [isDemo, load])
+
+  useEffect(() => applyFarmTerms(data.farmType), [data.farmType])
 
   const reset = useCallback(() => setData(createSampleData()), [])
 
@@ -60,6 +69,10 @@ export function FarmDataProvider({ isDemo, children }) {
       updateItem: async (collection, id, values) => {
         const item = isDemo ? planLocally(data, collection, { id, values }) : (await api.put(`/${collection}/${id}`, values)).data
         setData((prev) => withItem(prev, collection, id, item))
+      },
+      chooseFarmType: async (farmType) => {
+        if (!isDemo) await api.put('/farm/type', { farmType })
+        setData((prev) => ({ ...prev, farmType }))
       },
       removeItem: async (collection, id) => {
         if (isDemo) planLocally(data, collection, { id, remove: true })

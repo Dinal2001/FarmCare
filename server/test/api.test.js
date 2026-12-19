@@ -30,10 +30,15 @@ before(async () => {
 })
 after(() => server.close())
 
-async function call(path, { user = 'user-a', body, method = body ? 'POST' : 'GET' } = {}) {
+const typed = new Set(['user-eggs']) // accounts whose owner has chosen a type (user-eggs is left to choose in its own test)
+
+async function call(path, { user = 'user-a', body, method = body ? 'POST' : 'GET', farm } = {}) {
+  if (path === '/farm/type' && user !== 'user-eggs') typed.add(user)
+  // A new farm must pick a type before anything else; most tests want a broiler farm.
+  if (user && path === '/batches' && method === 'POST' && !typed.has(user)) await call('/farm/type', { user, body: { farmType: 'broiler' }, method: 'PUT' })
   const response = await fetch(base + path, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(user && { Authorization: `Bearer ${user}` }) },
+    headers: { 'Content-Type': 'application/json', ...(user && { Authorization: `Bearer ${user}` }), ...(farm && { 'X-Farm-Id': farm }) },
     body: body && (typeof body === 'string' ? body : JSON.stringify(body)),
   })
   return { status: response.status, body: response.status === 204 ? null : await response.json() }
@@ -69,6 +74,7 @@ test('saves records and enforces the business rules', async () => {
 })
 
 test('each account sees only its own farm', async () => {
+  await call('/farm/type', { user: 'user-b', body: { farmType: 'broiler' }, method: 'PUT' })
   const other = await call('/farm', { user: 'user-b' })
   assert.deepEqual(other.body.batches, [])
   const mine = await call('/farm')
@@ -135,7 +141,7 @@ test('Firestore store reads before writing, and writes nothing when invalid', as
     orderBy: () => ref(path),
   })
   const tx = {
-    get: async () => (log.push('get'), { docs: [] }),
+    get: async () => (log.push('get'), { docs: [], data: () => undefined }),
     create: (r) => log.push(`create ${r.path}`),
     set: (r) => log.push(`set ${r.path}`),
     delete: (r) => log.push(`delete ${r.path}`),
@@ -223,4 +229,81 @@ test('a worker adds farm details but never receives the money the owner entered'
   assert.equal((await call(`/workers/${worker}`, { user: 'user-other', method: 'DELETE' })).status, 404)
   assert.equal((await call(`/workers/${worker}`, { user: owner, method: 'DELETE' })).status, 204)
   assert.equal((await call('/farm', { user: worker })).status, 403)
+})
+
+test('an egg farm must choose its type first, then tracks eggs instead of bird weights', async () => {
+  const owner = 'user-eggs'
+  const send = (path, body, method = 'POST', user = owner) => call(path, { user, body, method })
+  assert.equal((await call('/farm', { user: owner })).body.farmType, null)
+  assert.equal((await send('/batches', batch)).body.errors.form[0], 'errors.chooseFarmType')
+  assert.equal((await send('/farm/type', { farmType: 'ostrich' }, 'PUT')).status, 400)
+  assert.equal((await send('/farm/type', { farmType: 'layer' }, 'PUT')).status, 200)
+  assert.equal((await call('/farm', { user: owner })).body.farmType, 'layer')
+
+  const batchId = (await send('/batches', batch)).body.id
+  assert.equal((await send('/farm/type', { farmType: 'broiler' }, 'PUT')).body.errors.form[0], 'errors.typeLocked')
+  // An egg farm feeds Chick Starter, Grower, Developer and Layer feed, not Finisher.
+  const buy = { batchId, date: '2026-03-01', kg: 100, cost: 23000 }
+  assert.equal((await send('/feedPurchases', { ...buy, feedType: 'finisher' })).body.errors.feedType[0], 'errors.required')
+  assert.equal((await send('/feedPurchases', { ...buy, feedType: 'developer' })).status, 201)
+  assert.equal((await send('/feedPurchases', { ...buy, feedType: 'layer' })).status, 201)
+
+  const day = { batchId, date: '2026-03-04', feedType: 'layer', feedKg: 10, deaths: 1, eggs: 300, brokenEggs: 12 }
+  assert.equal((await send('/dailyRecords', { ...day, eggs: '' })).body.errors.eggs[0], 'errors.required')
+  assert.equal((await send('/dailyRecords', { ...day, brokenEggs: 301 })).body.errors.brokenEggs[0], 'errors.brokenMoreThanEggs')
+  const record = await send('/dailyRecords', day)
+  assert.equal(record.status, 201)
+  assert.equal(record.body.avgWeightKg, undefined)
+
+  // 288 eggs are in stock: selling more is refused, and the price is per egg.
+  const sale = { batchId, date: '2026-03-05', quantity: 289, unitPrice: 55 }
+  assert.equal((await send('/sales', sale)).body.errors.quantity[0], 'errors.notEnoughEggs')
+  const sold = await send('/sales', { ...sale, quantity: 200 })
+  assert.equal(sold.body.total, 11000)
+  assert.equal((await send('/sales', { batchId, date: '2026-03-05', quantity: 10, total: 600 })).body.total, 600)
+
+  // Hens are only lost to deaths, never to egg sales.
+  const farm = (await call('/farm', { user: owner })).body
+  assert.equal(farm.sales.length, 2)
+  assert.equal((await send('/dailyRecords', { ...day, date: '2026-03-06', deaths: 500 })).body.errors.deaths[0], 'errors.moreThanLive')
+
+  // Removing eggs that were already sold would leave the stock negative.
+  assert.equal((await send(`/dailyRecords/${record.body.id}`, null, 'DELETE')).body.errors.form[0], 'errors.eggsNegative')
+})
+
+test('a farm that already has batches counts as a broiler farm', async () => {
+  const user = 'user-old'
+  typed.add(user) // skip the helper: this farm never chose a type
+  const store = createMemoryStore()
+  await store.change(user, 'batches', null, () => ({ item: { code: 'B-1' } }))
+  assert.equal((await store.read(user)).farmType, 'broiler')
+  assert.equal((await createMemoryStore().read('nobody')).farmType, null)
+})
+
+test('one owner can run a broiler farm and an egg farm, each with its own data', async () => {
+  const owner = 'user-two'
+  const batchBody = { ...batch, code: 'X-1' }
+  assert.equal((await call('/batches', { user: owner, body: batchBody })).status, 201) // main farm: broiler
+  const created = await call('/farms', { user: owner, body: { name: ' Egg shed ', farmType: 'layer' } })
+  assert.equal(created.status, 201)
+  assert.equal(created.body.name, 'Egg shed')
+  assert.equal((await call('/farms', { user: owner, body: { farmType: 'cattle' } })).status, 400)
+
+  const farms = (await call('/farms', { user: owner })).body
+  assert.deepEqual(farms.map((f) => f.farmType), ['broiler', 'layer'])
+  assert.equal(farms[0].id, owner)
+
+  const egg = created.body.id
+  assert.equal((await call('/farm', { user: owner, farm: egg })).body.farmType, 'layer')
+  assert.equal((await call('/farm', { user: owner, farm: egg })).body.batches.length, 0)
+  assert.equal((await call('/batches', { user: owner, farm: egg, body: { ...batchBody, code: 'F-1' } })).status, 201)
+  assert.equal((await call('/farm', { user: owner })).body.batches.length, 1)
+  assert.equal((await call('/farm', { user: owner })).body.farmType, 'broiler')
+
+  // Nobody else may use this farm, and a worker stays on the farm they were made for.
+  assert.equal((await call('/farm', { user: 'user-nosy', farm: egg })).status, 403)
+  assert.equal((await call('/farms', { user: 'user-nosy' })).body.length, 1)
+  const worker = (await call('/workers', { user: owner, farm: egg, body: { name: 'Sunil', email: 's@example.com', password: 'secret123' } })).body.id
+  assert.equal((await call('/farm', { user: worker, farm: owner })).body.farmType, 'layer')
+  assert.equal((await call('/farms', { user: worker })).status, 403)
 })

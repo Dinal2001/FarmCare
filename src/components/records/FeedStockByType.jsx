@@ -1,17 +1,18 @@
 import { Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { FEED_TYPES } from '../../../shared/calculations'
+import { feedTypesFor } from '../../../shared/calculations'
 import { formatNumber } from '../../utils/format'
 import StatCard from '../dashboard/StatCard'
 
 /** One stock card per feed type. */
-export default function FeedStockByType({ outlook }) {
+export default function FeedStockByType({ outlook, farmType }) {
   const { t } = useTranslation()
   const { byType, type: current, isLow } = outlook
+  const types = feedTypesFor(farmType)
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {FEED_TYPES.map((type) => (
+      <div className={`grid gap-3 ${types.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
+        {types.map((type) => (
           <StatCard
             key={type}
             icon={Wheat}
